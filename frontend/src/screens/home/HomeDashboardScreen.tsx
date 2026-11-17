@@ -80,6 +80,8 @@ export const HomeDashboardScreen: React.FC<HomeDashboardScreenProps> = ({ naviga
     setSuggestions([]);
     if (item.type === "product" && item.productId) {
       navigation.navigate("ProductDetail", { productId: item.productId });
+    } else if (item.type === "category" && item.categoryId) {
+      navigation.navigate("Search", { categoryId: item.categoryId });
     } else {
       navigation.navigate("Search", { initialQuery: item.title });
     }
@@ -154,6 +156,7 @@ export const HomeDashboardScreen: React.FC<HomeDashboardScreenProps> = ({ naviga
       <ScrollView
         contentContainerStyle={styles.scrollContent}
         showsVerticalScrollIndicator={false}
+        keyboardShouldPersistTaps="always"
       >
         {/* Top Header Row */}
         <View style={styles.headerRow}>
@@ -204,7 +207,6 @@ export const HomeDashboardScreen: React.FC<HomeDashboardScreenProps> = ({ naviga
               value={searchQuery}
               onChangeText={handleQueryChange}
               onFocus={() => setIsInputFocused(true)}
-              onBlur={() => setTimeout(() => setIsInputFocused(false), 250)}
               placeholder="Search products"
               placeholderTextColor="#7A8C7F"
               style={styles.searchInput}
@@ -239,6 +241,7 @@ export const HomeDashboardScreen: React.FC<HomeDashboardScreenProps> = ({ naviga
               handleQueryChange(t);
             }}
             onClose={() => setIsInputFocused(false)}
+            style={styles.homeSuggestionsCard}
           />
         </View>
 
@@ -479,6 +482,15 @@ const styles = StyleSheet.create({
     position: "relative",
     zIndex: 9999,
     marginBottom: SPACING.md,
+  },
+  homeSuggestionsCard: {
+    position: "relative",
+    top: 0,
+    left: 0,
+    right: 0,
+    marginTop: 8,
+    maxHeight: 280,
+    zIndex: 9999,
   },
   searchBar: {
     flexDirection: "row",

@@ -14,14 +14,94 @@ import {
 export const productsService = {
   /**
    * Search and list packaged food products with filters and pagination.
+   * Handles multi-word cross-field search (e.g., brand + product name) and category ID mapping.
    * Backend Endpoint: GET /api/products
    */
   async getProducts(params?: ProductsQuery): Promise<PaginatedResponse<ProductListItem>> {
+    const queryParams: Record<string, any> = { ...(params || {}) };
+    if (queryParams.category && !queryParams.categoryId) {
+      queryParams.categoryId = queryParams.category;
+      delete queryParams.category;
+    }
+
+    const searchTerm = (queryParams.search || queryParams.q || "").trim();
+
+    // 1. Initial direct backend query
     const response = await apiClient.get<PaginatedResponse<ProductListItem>>(
       ENDPOINTS.PRODUCTS.LIST,
-      { params }
+      { params: queryParams }
     );
-    return response.data;
+    const initialData = response.data;
+
+    // Check if multi-word search resolution is needed
+    const words = searchTerm ? searchTerm.split(/\s+/).filter((w: string) => w.length > 0) : [];
+    if (words.length <= 1) {
+      return initialData;
+    }
+
+    // If direct backend search returned 0 items for a multi-word phrase (because backend uses strict single-field contains),
+    // query backend per-word in parallel and rank items by multi-token match count
+    if (!initialData.data || initialData.data.length === 0) {
+      try {
+        const wordQueries = words.slice(0, 4).map((w: string) =>
+          apiClient.get<PaginatedResponse<ProductListItem>>(ENDPOINTS.PRODUCTS.LIST, {
+            params: {
+              ...queryParams,
+              search: w,
+              limit: 50,
+            },
+          })
+        );
+
+        const results = await Promise.all(wordQueries);
+        const itemMap = new Map<string, { item: ProductListItem; matchCount: number }>();
+
+        for (const res of results) {
+          const list = res.data?.data || [];
+          for (const item of list) {
+            if (!itemMap.has(item.id)) {
+              const fullText = `${item.brand || ""} ${item.name || ""} ${item.category?.name || ""} ${item.productCode || ""}`.toLowerCase();
+              let matchCount = 0;
+              for (const w of words) {
+                if (fullText.includes(w.toLowerCase())) {
+                  matchCount++;
+                }
+              }
+              itemMap.set(item.id, { item, matchCount });
+            }
+          }
+        }
+
+        const scoredItems = Array.from(itemMap.values()).filter((x) => x.matchCount > 0);
+
+        if (scoredItems.length > 0) {
+          // Sort items matching ALL words first, then higher match count
+          scoredItems.sort((a, b) => b.matchCount - a.matchCount);
+
+          const rankedProducts = scoredItems.map((x) => x.item);
+          const limit = queryParams.limit || 20;
+          const page = queryParams.page || 1;
+          const startIndex = (page - 1) * limit;
+          const paginatedItems = rankedProducts.slice(startIndex, startIndex + limit);
+
+          return {
+            success: true,
+            data: paginatedItems,
+            meta: {
+              page,
+              limit,
+              total: rankedProducts.length,
+              totalPages: Math.ceil(rankedProducts.length / limit),
+            },
+          };
+        }
+      } catch {
+        // Fallback to initial response if parallel resolution fails
+        return initialData;
+      }
+    }
+
+    return initialData;
   },
 
   /**

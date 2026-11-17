@@ -90,6 +90,7 @@ export const SearchProductsScreen: React.FC = () => {
   const [suggestions, setSuggestions] = useState<SearchSuggestionItem[]>([]);
   const [isSuggestionsLoading, setIsSuggestionsLoading] = useState<boolean>(false);
   const [isInputFocused, setIsInputFocused] = useState<boolean>(false);
+  const [searchWrapperHeight, setSearchWrapperHeight] = useState<number>(0);
   const suggestionDebounceRef = useRef<ReturnType<typeof setTimeout> | null>(null);
 
   // Debounce timer ref
@@ -428,7 +429,13 @@ export const SearchProductsScreen: React.FC = () => {
       )}
 
       {/* Search Input Bar */}
-      <View style={styles.searchBarWrapper}>
+      <View
+        style={styles.searchBarWrapper}
+        onLayout={(e) => {
+          const layout = e.nativeEvent.layout;
+          setSearchWrapperHeight(layout.y + layout.height);
+        }}
+      >
         <View style={styles.searchBarContainer}>
           <Ionicons name="search-outline" size={20} color="#5A685D" style={styles.searchIcon} />
           <TextInput
@@ -438,9 +445,6 @@ export const SearchProductsScreen: React.FC = () => {
             value={searchQuery}
             onChangeText={handleQueryChange}
             onFocus={() => setIsInputFocused(true)}
-            onBlur={() => {
-              setTimeout(() => setIsInputFocused(false), 250);
-            }}
             returnKeyType="search"
             onSubmitEditing={() => {
               setIsInputFocused(false);
@@ -462,16 +466,6 @@ export const SearchProductsScreen: React.FC = () => {
             </TouchableOpacity>
           )}
         </View>
-
-        {/* Live Search Suggestions Dropdown */}
-        <SearchSuggestionsDropdown
-          visible={isInputFocused && searchQuery.trim().length > 0 && suggestions.length > 0}
-          suggestions={suggestions}
-          isLoading={isSuggestionsLoading}
-          onSelectSuggestion={handleSelectSuggestion}
-          onInsertQuery={handleInsertQuery}
-          onClose={() => setIsInputFocused(false)}
-        />
       </View>
 
       {/* Filter & Sort Controls Row */}
@@ -585,6 +579,31 @@ export const SearchProductsScreen: React.FC = () => {
 
       {/* Sort Modal */}
       {renderSortModal()}
+
+      {/* Live Search Suggestions Overlay */}
+      {isInputFocused && searchQuery.trim().length > 0 && suggestions.length > 0 && (
+        <View
+          style={[
+            styles.suggestionsOverlay,
+            { top: searchWrapperHeight || (topInset + 48 + 68) },
+          ]}
+        >
+          <TouchableOpacity
+            style={styles.suggestionsBackdrop}
+            activeOpacity={1}
+            onPress={() => setIsInputFocused(false)}
+          />
+          <SearchSuggestionsDropdown
+            visible={true}
+            suggestions={suggestions}
+            isLoading={isSuggestionsLoading}
+            onSelectSuggestion={handleSelectSuggestion}
+            onInsertQuery={handleInsertQuery}
+            onClose={() => setIsInputFocused(false)}
+            style={styles.suggestionsCardInOverlay}
+          />
+        </View>
+      )}
     </View>
   );
 
@@ -597,7 +616,11 @@ export const SearchProductsScreen: React.FC = () => {
     // -------------------------------------------------------------
     if (isLoading) {
       return (
-        <ScrollView style={styles.resultsScroll} contentContainerStyle={styles.resultsContent}>
+        <ScrollView
+          style={styles.resultsScroll}
+          contentContainerStyle={styles.resultsContent}
+          keyboardShouldPersistTaps="always"
+        >
           <Text style={styles.sectionHeaderLabel}>Searching SafeBite database...</Text>
           {[1, 2, 3, 4].map((key) => (
             <Animated.View key={key} style={[styles.skeletonCard, { opacity: shimmerAnim }]}>
@@ -677,6 +700,7 @@ export const SearchProductsScreen: React.FC = () => {
         <FlatList
           data={products}
           keyExtractor={(item) => item.id}
+          keyboardShouldPersistTaps="always"
           contentContainerStyle={[styles.resultsContent, { paddingBottom: insets.bottom + 20 }]}
           ListHeaderComponent={
             <View style={styles.resultsHeaderRow}>
@@ -696,6 +720,7 @@ export const SearchProductsScreen: React.FC = () => {
     return (
       <ScrollView
         style={styles.resultsScroll}
+        keyboardShouldPersistTaps="always"
         contentContainerStyle={[styles.resultsContent, { paddingBottom: insets.bottom + 20 }]}
       >
         <View style={styles.recentSearchesHeader}>
@@ -1479,6 +1504,31 @@ const styles = StyleSheet.create({
     fontSize: 12,
     color: "#64748B",
     marginTop: 2,
+  },
+  suggestionsOverlay: {
+    position: "absolute",
+    left: 0,
+    right: 0,
+    bottom: 0,
+    zIndex: 99999,
+    elevation: 99999,
+  },
+  suggestionsBackdrop: {
+    position: "absolute",
+    top: 0,
+    left: 0,
+    right: 0,
+    bottom: 0,
+    backgroundColor: "rgba(0, 0, 0, 0.25)",
+  },
+  suggestionsCardInOverlay: {
+    position: "relative",
+    top: 6,
+    left: 16,
+    right: 16,
+    maxHeight: 320,
+    zIndex: 100000,
+    elevation: 100000,
   },
 });
 

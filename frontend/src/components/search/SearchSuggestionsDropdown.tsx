@@ -6,6 +6,8 @@ import {
   TouchableOpacity,
   ScrollView,
   ActivityIndicator,
+  StyleProp,
+  ViewStyle,
 } from "react-native";
 import { Ionicons } from "@expo/vector-icons";
 import { COLORS, TYPOGRAPHY, SHADOWS } from "../../constants/theme";
@@ -26,6 +28,7 @@ interface SearchSuggestionsDropdownProps {
   onSelectSuggestion: (item: SearchSuggestionItem) => void;
   onInsertQuery?: (text: string) => void;
   onClose?: () => void;
+  style?: StyleProp<ViewStyle>;
 }
 
 export const SearchSuggestionsDropdown: React.FC<SearchSuggestionsDropdownProps> = ({
@@ -35,13 +38,14 @@ export const SearchSuggestionsDropdown: React.FC<SearchSuggestionsDropdownProps>
   onSelectSuggestion,
   onInsertQuery,
   onClose,
+  style,
 }) => {
   if (!visible || (suggestions.length === 0 && !isLoading)) {
     return null;
   }
 
   return (
-    <View style={styles.dropdownCard}>
+    <View style={[styles.dropdownCard, style]}>
       {/* Header bar */}
       <View style={styles.dropdownHeader}>
         <View style={styles.headerLeft}>
@@ -95,6 +99,7 @@ export const SearchSuggestionsDropdown: React.FC<SearchSuggestionsDropdownProps>
               style={[styles.itemRow, index > 0 && styles.itemBorder]}
               onPress={() => onSelectSuggestion(item)}
               activeOpacity={0.7}
+              delayPressIn={0}
             >
               <View style={[styles.iconWrap, { backgroundColor: isCategory ? "#EFF6F1" : isHistory ? "#F1F5F9" : "#E2F6EA" }]}>
                 <Ionicons name={iconName} size={16} color={iconColor} />
@@ -125,6 +130,7 @@ export const SearchSuggestionsDropdown: React.FC<SearchSuggestionsDropdownProps>
                   }}
                   hitSlop={{ top: 8, bottom: 8, left: 8, right: 8 }}
                   style={styles.insertBtn}
+                  delayPressIn={0}
                 >
                   <Ionicons name="arrow-undo-outline" size={16} color="#94A3B8" />
                 </TouchableOpacity>
