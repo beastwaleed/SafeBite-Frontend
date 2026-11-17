@@ -4,13 +4,16 @@ import {
   View,
   Text,
   ScrollView,
-  SafeAreaView,
   TouchableOpacity,
   RefreshControl,
   ActivityIndicator,
   Image,
   Alert,
+  Platform,
+  StatusBar,
 } from "react-native";
+import { StatusBar as ExpoStatusBar } from "expo-status-bar";
+import { useSafeAreaInsets } from "react-native-safe-area-context";
 import { Ionicons } from "@expo/vector-icons";
 import { useFocusEffect } from "@react-navigation/native";
 import { BottomTabNavigationProp } from "@react-navigation/bottom-tabs";
@@ -88,9 +91,17 @@ export const SavedProductsScreen: React.FC<SavedProductsScreenProps> = ({ naviga
 
   const currentList = activeTab === "favorites" ? favorites : watchlist;
 
+  const insets = useSafeAreaInsets();
+  const topInset = Math.max(
+    insets.top,
+    Platform.OS === "android" ? (StatusBar.currentHeight || 28) : 0,
+    16
+  );
+
   return (
-    <SafeAreaView style={styles.safeArea}>
-      <View style={styles.header}>
+    <View style={styles.screenContainer}>
+      <ExpoStatusBar style="dark" />
+      <View style={[styles.header, { paddingTop: topInset + 12 }]}>
         <Text style={styles.title}>Saved Products</Text>
         <Text style={styles.subtitle}>
           Track your favorite foods and monitor contamination evidence
@@ -305,18 +316,17 @@ export const SavedProductsScreen: React.FC<SavedProductsScreenProps> = ({ naviga
           </Text>
         </View>
       </ScrollView>
-    </SafeAreaView>
+    </View>
   );
 };
 
 const styles = StyleSheet.create({
-  safeArea: {
+  screenContainer: {
     flex: 1,
     backgroundColor: COLORS.background,
   },
   header: {
     paddingHorizontal: SPACING.md,
-    paddingTop: SPACING.md,
     paddingBottom: SPACING.xs,
   },
   title: {
