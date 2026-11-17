@@ -37,6 +37,26 @@
     {
       "name": "User Data",
       "description": "Scan/search history, favorites, watchlist alerts, and consented health profile"
+    },
+    {
+      "name": "Standards",
+      "description": "Read-only PSQCA, Codex, and EU heavy-metal regulatory standards and resolution engine"
+    },
+    {
+      "name": "Products",
+      "description": "Food products catalog, search, and barcode resolution"
+    },
+    {
+      "name": "Categories",
+      "description": "Food categories and associated regulatory standards"
+    },
+    {
+      "name": "Safety",
+      "description": "Deterministic heavy metal safety scoring and interpretation"
+    },
+    {
+      "name": "Alternatives",
+      "description": "Evidence-based safer product alternatives (FR-08)"
     }
   ],
   "components": {
@@ -1787,6 +1807,1036 @@
             ]
           }
         }
+      },
+      "ContaminantType": {
+        "type": "string",
+        "enum": [
+          "LEAD",
+          "CADMIUM",
+          "CHROMIUM",
+          "COBALT",
+          "COPPER"
+        ]
+      },
+      "StandardAuthority": {
+        "type": "string",
+        "enum": [
+          "PSQCA",
+          "CODEX",
+          "EU"
+        ]
+      },
+      "ReferenceRole": {
+        "type": "string",
+        "enum": [
+          "PRIMARY_NATIONAL",
+          "INTERNATIONAL_FALLBACK",
+          "SECONDARY_COMPARISON"
+        ]
+      },
+      "ReferenceStandardItem": {
+        "type": "object",
+        "required": [
+          "id",
+          "authority",
+          "standardCode",
+          "version",
+          "contaminant",
+          "categoryId",
+          "limitValue",
+          "unit",
+          "basis",
+          "referenceRole"
+        ],
+        "properties": {
+          "id": {
+            "type": "string",
+            "format": "uuid",
+            "example": "d290f1ee-6c54-4b01-90e6-d701748f0851"
+          },
+          "externalRecordId": {
+            "type": "string",
+            "nullable": true,
+            "example": "RL-0004"
+          },
+          "authority": {
+            "$ref": "#/components/schemas/StandardAuthority"
+          },
+          "standardCode": {
+            "type": "string",
+            "example": "PS 2102-2010"
+          },
+          "version": {
+            "type": "string",
+            "example": "2010"
+          },
+          "contaminant": {
+            "$ref": "#/components/schemas/ContaminantType"
+          },
+          "categoryId": {
+            "type": "string",
+            "format": "uuid",
+            "example": "3b241101-e2bb-4255-8caf-4136c566a962"
+          },
+          "productMatrix": {
+            "type": "string",
+            "nullable": true,
+            "example": "Bottled Natural Mineral Water"
+          },
+          "limitValue": {
+            "type": "number",
+            "example": 0.01
+          },
+          "unit": {
+            "type": "string",
+            "example": "mg/L"
+          },
+          "basis": {
+            "type": "string",
+            "example": "volume"
+          },
+          "referenceRole": {
+            "$ref": "#/components/schemas/ReferenceRole"
+          },
+          "notes": {
+            "type": "string",
+            "nullable": true,
+            "example": "Maximum admissible concentration"
+          },
+          "sourceUrl": {
+            "type": "string",
+            "nullable": true,
+            "example": "https://psqca.com.pk/cs/AGRICULTURE%20AND%20FOOD%20-%2043/PS%202102-2010%20for%20Bottled%20NATURAL%20MINERAL%20WATER%20FINAL%20%20-%20Copy.pdf"
+          },
+          "effectiveDate": {
+            "type": "string",
+            "format": "date-time",
+            "nullable": true,
+            "example": null
+          },
+          "createdAt": {
+            "type": "string",
+            "format": "date-time",
+            "example": "2026-11-12T16:10:00.000Z"
+          },
+          "category": {
+            "type": "object",
+            "properties": {
+              "id": {
+                "type": "string",
+                "format": "uuid"
+              },
+              "name": {
+                "type": "string",
+                "example": "Bottled Natural Mineral Water"
+              }
+            }
+          }
+        }
+      },
+      "StandardsListResponse": {
+        "type": "object",
+        "required": [
+          "success",
+          "data",
+          "meta"
+        ],
+        "properties": {
+          "success": {
+            "type": "boolean",
+            "example": true
+          },
+          "data": {
+            "type": "array",
+            "items": {
+              "$ref": "#/components/schemas/ReferenceStandardItem"
+            }
+          },
+          "meta": {
+            "type": "object",
+            "required": [
+              "page",
+              "limit",
+              "total",
+              "totalPages"
+            ],
+            "properties": {
+              "page": {
+                "type": "integer",
+                "example": 1
+              },
+              "limit": {
+                "type": "integer",
+                "example": 25
+              },
+              "total": {
+                "type": "integer",
+                "example": 183
+              },
+              "totalPages": {
+                "type": "integer",
+                "example": 8
+              }
+            }
+          }
+        }
+      },
+      "StandardsSummaryResponse": {
+        "type": "object",
+        "required": [
+          "success",
+          "data"
+        ],
+        "properties": {
+          "success": {
+            "type": "boolean",
+            "example": true
+          },
+          "data": {
+            "type": "object",
+            "required": [
+              "totalRecords",
+              "distinctStandardsCount",
+              "byAuthority",
+              "byContaminant",
+              "byReferenceRole"
+            ],
+            "properties": {
+              "totalRecords": {
+                "type": "integer",
+                "example": 183
+              },
+              "distinctStandardsCount": {
+                "type": "integer",
+                "example": 83
+              },
+              "byAuthority": {
+                "type": "object",
+                "additionalProperties": {
+                  "type": "integer"
+                },
+                "example": {
+                  "PSQCA": 179,
+                  "CODEX": 2,
+                  "EU": 2
+                }
+              },
+              "byContaminant": {
+                "type": "object",
+                "additionalProperties": {
+                  "type": "integer"
+                },
+                "example": {
+                  "LEAD": 103,
+                  "COPPER": 40,
+                  "CADMIUM": 35,
+                  "CHROMIUM": 5
+                }
+              },
+              "byReferenceRole": {
+                "type": "object",
+                "additionalProperties": {
+                  "type": "integer"
+                },
+                "example": {
+                  "PRIMARY_NATIONAL": 121,
+                  "INTERNATIONAL_FALLBACK": 60,
+                  "SECONDARY_COMPARISON": 2
+                }
+              }
+            }
+          }
+        }
+      },
+      "StandardDetailResponse": {
+        "type": "object",
+        "required": [
+          "success",
+          "data"
+        ],
+        "properties": {
+          "success": {
+            "type": "boolean",
+            "example": true
+          },
+          "data": {
+            "$ref": "#/components/schemas/ReferenceStandardItem"
+          }
+        }
+      },
+      "CategoryStandardsResponse": {
+        "type": "object",
+        "required": [
+          "success",
+          "data"
+        ],
+        "properties": {
+          "success": {
+            "type": "boolean",
+            "example": true
+          },
+          "data": {
+            "type": "object",
+            "required": [
+              "category",
+              "requestedMatrix",
+              "resolved",
+              "applicableLimits"
+            ],
+            "properties": {
+              "category": {
+                "type": "object",
+                "properties": {
+                  "id": {
+                    "type": "string",
+                    "format": "uuid"
+                  },
+                  "name": {
+                    "type": "string",
+                    "example": "Bottled Natural Mineral Water"
+                  },
+                  "description": {
+                    "type": "string",
+                    "nullable": true
+                  }
+                }
+              },
+              "requestedMatrix": {
+                "type": "string",
+                "nullable": true,
+                "example": "Bottled Natural Mineral Water"
+              },
+              "resolved": {
+                "type": "object",
+                "additionalProperties": {
+                  "type": "object",
+                  "properties": {
+                    "primaryReference": {
+                      "$ref": "#/components/schemas/ReferenceStandardItem",
+                      "nullable": true
+                    },
+                    "secondaryReference": {
+                      "$ref": "#/components/schemas/ReferenceStandardItem",
+                      "nullable": true
+                    }
+                  }
+                }
+              },
+              "applicableLimits": {
+                "type": "array",
+                "items": {
+                  "$ref": "#/components/schemas/ReferenceStandardItem"
+                }
+              }
+            }
+          }
+        }
+      },
+      "ProductAnalysisSnapshot": {
+        "type": "object",
+        "nullable": true,
+        "properties": {
+          "grade": {
+            "type": "string",
+            "nullable": true,
+            "example": "A"
+          },
+          "cci": {
+            "type": "number",
+            "nullable": true,
+            "example": 0.15
+          },
+          "maxClr": {
+            "type": "number",
+            "nullable": true,
+            "example": 0.22
+          },
+          "statusText": {
+            "type": "string",
+            "example": "Below Limit"
+          },
+          "reasonCode": {
+            "type": "string",
+            "nullable": true,
+            "example": null
+          },
+          "calculatedAt": {
+            "type": "string",
+            "format": "date-time"
+          }
+        },
+        "required": [
+          "statusText",
+          "calculatedAt"
+        ]
+      },
+      "ProductListItem": {
+        "type": "object",
+        "properties": {
+          "id": {
+            "type": "string",
+            "format": "uuid"
+          },
+          "productCode": {
+            "type": "string",
+            "nullable": true,
+            "example": "CS3"
+          },
+          "name": {
+            "type": "string",
+            "example": "Catty chins Corn Snack"
+          },
+          "brand": {
+            "type": "string",
+            "example": "Catty chins"
+          },
+          "packageSize": {
+            "type": "string",
+            "nullable": true
+          },
+          "matrix": {
+            "type": "string",
+            "example": "solid"
+          },
+          "imageUrl": {
+            "type": "string",
+            "nullable": true
+          },
+          "category": {
+            "type": "object",
+            "properties": {
+              "id": {
+                "type": "string",
+                "format": "uuid"
+              },
+              "name": {
+                "type": "string",
+                "example": "Snacks & Confectionery"
+              },
+              "description": {
+                "type": "string",
+                "nullable": true
+              }
+            }
+          },
+          "primaryBarcode": {
+            "type": "string",
+            "nullable": true,
+            "example": "8964000585283"
+          },
+          "barcodes": {
+            "type": "array",
+            "items": {
+              "type": "string"
+            },
+            "example": [
+              "8964000585283"
+            ]
+          },
+          "latestAnalysis": {
+            "$ref": "#/components/schemas/ProductAnalysisSnapshot"
+          },
+          "createdAt": {
+            "type": "string",
+            "format": "date-time"
+          }
+        },
+        "required": [
+          "id",
+          "name",
+          "brand",
+          "matrix",
+          "barcodes",
+          "createdAt"
+        ]
+      },
+      "ResearchMeasurementItem": {
+        "type": "object",
+        "properties": {
+          "id": {
+            "type": "string",
+            "format": "uuid"
+          },
+          "contaminant": {
+            "$ref": "#/components/schemas/ContaminantType"
+          },
+          "concentration": {
+            "type": "number",
+            "example": 0.05
+          },
+          "unit": {
+            "type": "string",
+            "example": "mg/kg"
+          },
+          "basis": {
+            "type": "string",
+            "example": "mass"
+          },
+          "evidenceLevel": {
+            "type": "string",
+            "example": "PRODUCT_SPECIFIC"
+          },
+          "measurementStatus": {
+            "type": "string",
+            "example": "DETECTED"
+          },
+          "sd": {
+            "type": "number",
+            "nullable": true
+          },
+          "qualifier": {
+            "type": "string",
+            "nullable": true
+          },
+          "flag": {
+            "type": "string",
+            "nullable": true
+          },
+          "source": {
+            "type": "object",
+            "properties": {
+              "id": {
+                "type": "string",
+                "format": "uuid"
+              },
+              "externalSourceId": {
+                "type": "integer",
+                "nullable": true
+              },
+              "title": {
+                "type": "string"
+              },
+              "doi": {
+                "type": "string",
+                "nullable": true
+              },
+              "url": {
+                "type": "string",
+                "nullable": true
+              },
+              "authors": {
+                "type": "string",
+                "nullable": true
+              },
+              "publicationYear": {
+                "type": "integer",
+                "nullable": true
+              },
+              "journal": {
+                "type": "string",
+                "nullable": true
+              }
+            }
+          }
+        },
+        "required": [
+          "id",
+          "contaminant",
+          "concentration",
+          "unit",
+          "basis",
+          "evidenceLevel",
+          "measurementStatus"
+        ]
+      },
+      "ProductDetail": {
+        "type": "object",
+        "properties": {
+          "id": {
+            "type": "string",
+            "format": "uuid"
+          },
+          "productCode": {
+            "type": "string",
+            "nullable": true,
+            "example": "CS3"
+          },
+          "name": {
+            "type": "string",
+            "example": "Catty chins Corn Snack"
+          },
+          "brand": {
+            "type": "string",
+            "example": "Catty chins"
+          },
+          "packageSize": {
+            "type": "string",
+            "nullable": true
+          },
+          "matrix": {
+            "type": "string",
+            "example": "solid"
+          },
+          "imageUrl": {
+            "type": "string",
+            "nullable": true
+          },
+          "category": {
+            "type": "object",
+            "properties": {
+              "id": {
+                "type": "string",
+                "format": "uuid"
+              },
+              "name": {
+                "type": "string"
+              },
+              "description": {
+                "type": "string",
+                "nullable": true
+              }
+            }
+          },
+          "matchedBarcode": {
+            "type": "string",
+            "nullable": true
+          },
+          "primaryBarcode": {
+            "type": "string",
+            "nullable": true
+          },
+          "barcodes": {
+            "type": "array",
+            "items": {
+              "type": "string"
+            }
+          },
+          "latestAnalysis": {
+            "$ref": "#/components/schemas/ProductAnalysisSnapshot"
+          },
+          "researchMeasurements": {
+            "type": "array",
+            "items": {
+              "$ref": "#/components/schemas/ResearchMeasurementItem"
+            }
+          },
+          "createdAt": {
+            "type": "string",
+            "format": "date-time"
+          },
+          "updatedAt": {
+            "type": "string",
+            "format": "date-time"
+          }
+        },
+        "required": [
+          "id",
+          "name",
+          "brand",
+          "matrix",
+          "barcodes",
+          "researchMeasurements",
+          "createdAt",
+          "updatedAt"
+        ]
+      },
+      "ProductsListResponse": {
+        "type": "object",
+        "properties": {
+          "success": {
+            "type": "boolean",
+            "example": true
+          },
+          "data": {
+            "type": "array",
+            "items": {
+              "$ref": "#/components/schemas/ProductListItem"
+            }
+          },
+          "meta": {
+            "type": "object",
+            "properties": {
+              "page": {
+                "type": "integer",
+                "example": 1
+              },
+              "limit": {
+                "type": "integer",
+                "example": 20
+              },
+              "total": {
+                "type": "integer",
+                "example": 549
+              },
+              "totalPages": {
+                "type": "integer",
+                "example": 28
+              }
+            }
+          }
+        },
+        "required": [
+          "success",
+          "data",
+          "meta"
+        ]
+      },
+      "ProductDetailResponse": {
+        "type": "object",
+        "properties": {
+          "success": {
+            "type": "boolean",
+            "example": true
+          },
+          "data": {
+            "$ref": "#/components/schemas/ProductDetail"
+          }
+        },
+        "required": [
+          "success",
+          "data"
+        ]
+      },
+      "CategorySummaryItem": {
+        "type": "object",
+        "properties": {
+          "id": {
+            "type": "string",
+            "format": "uuid"
+          },
+          "name": {
+            "type": "string",
+            "example": "Packaged Milk & Dairy"
+          },
+          "description": {
+            "type": "string",
+            "nullable": true
+          },
+          "productCount": {
+            "type": "integer",
+            "example": 38
+          },
+          "referenceStandardCount": {
+            "type": "integer",
+            "example": 10
+          },
+          "createdAt": {
+            "type": "string",
+            "format": "date-time"
+          }
+        },
+        "required": [
+          "id",
+          "name",
+          "productCount",
+          "referenceStandardCount",
+          "createdAt"
+        ]
+      },
+      "CategoriesListResponse": {
+        "type": "object",
+        "properties": {
+          "success": {
+            "type": "boolean",
+            "example": true
+          },
+          "data": {
+            "type": "array",
+            "items": {
+              "$ref": "#/components/schemas/CategorySummaryItem"
+            }
+          }
+        },
+        "required": [
+          "success",
+          "data"
+        ]
+      },
+      "CategoryDetailResponse": {
+        "type": "object",
+        "properties": {
+          "success": {
+            "type": "boolean",
+            "example": true
+          },
+          "data": {
+            "$ref": "#/components/schemas/CategorySummaryItem"
+          }
+        },
+        "required": [
+          "success",
+          "data"
+        ]
+      },
+      "SafetyScoreClrBreakdown": {
+        "type": "object",
+        "properties": {
+          "contaminant": {
+            "$ref": "#/components/schemas/ContaminantType"
+          },
+          "concentration": {
+            "type": "number",
+            "nullable": true
+          },
+          "unit": {
+            "type": "string",
+            "nullable": true
+          },
+          "clr": {
+            "type": "number",
+            "nullable": true
+          },
+          "margin": {
+            "type": "number",
+            "nullable": true
+          },
+          "statusText": {
+            "type": "string",
+            "example": "Below Limit"
+          },
+          "reasonCode": {
+            "type": "string",
+            "nullable": true
+          },
+          "evidenceLevel": {
+            "type": "string",
+            "nullable": true
+          },
+          "referenceApplied": {
+            "type": "object",
+            "nullable": true
+          }
+        },
+        "required": [
+          "contaminant",
+          "statusText"
+        ]
+      },
+      "SafetyScoreResult": {
+        "type": "object",
+        "properties": {
+          "ruleVersion": {
+            "type": "string",
+            "example": "1.0.0"
+          },
+          "isGradeEligible": {
+            "type": "boolean",
+            "example": true
+          },
+          "overallStatusText": {
+            "type": "string",
+            "example": "Below Limit"
+          },
+          "overallReasonCode": {
+            "type": "string",
+            "nullable": true
+          },
+          "grade": {
+            "type": "string",
+            "nullable": true,
+            "example": "A"
+          },
+          "cci": {
+            "type": "number",
+            "nullable": true,
+            "example": 0.12
+          },
+          "maxClr": {
+            "type": "number",
+            "nullable": true,
+            "example": 0.18
+          },
+          "highestContaminant": {
+            "type": "string",
+            "nullable": true
+          },
+          "testedCount": {
+            "type": "integer"
+          },
+          "eligibleCount": {
+            "type": "integer"
+          },
+          "missingCount": {
+            "type": "integer"
+          },
+          "ineligibleCount": {
+            "type": "integer"
+          },
+          "clrBreakdown": {
+            "type": "array",
+            "items": {
+              "$ref": "#/components/schemas/SafetyScoreClrBreakdown"
+            }
+          },
+          "includedContaminants": {
+            "type": "array",
+            "items": {
+              "type": "string"
+            }
+          },
+          "excludedReasons": {
+            "type": "object"
+          },
+          "calculatedAt": {
+            "type": "string",
+            "format": "date-time"
+          }
+        },
+        "required": [
+          "ruleVersion",
+          "isGradeEligible",
+          "overallStatusText",
+          "clrBreakdown",
+          "calculatedAt"
+        ]
+      },
+      "SafetyReportResponse": {
+        "type": "object",
+        "properties": {
+          "success": {
+            "type": "boolean",
+            "example": true
+          },
+          "data": {
+            "type": "object",
+            "properties": {
+              "product": {
+                "type": "object",
+                "properties": {
+                  "id": {
+                    "type": "string",
+                    "format": "uuid"
+                  },
+                  "barcode": {
+                    "type": "string",
+                    "nullable": true
+                  },
+                  "name": {
+                    "type": "string"
+                  },
+                  "brand": {
+                    "type": "string"
+                  },
+                  "category": {
+                    "type": "string"
+                  },
+                  "imageUrl": {
+                    "type": "string",
+                    "nullable": true
+                  }
+                }
+              },
+              "score": {
+                "$ref": "#/components/schemas/SafetyScoreResult"
+              },
+              "interpretation": {
+                "type": "object",
+                "properties": {
+                  "headline": {
+                    "type": "string"
+                  },
+                  "summary": {
+                    "type": "string"
+                  },
+                  "driverContaminantExplanation": {
+                    "type": "string",
+                    "nullable": true
+                  },
+                  "evidenceTransparencyNotice": {
+                    "type": "string"
+                  },
+                  "disclaimer": {
+                    "type": "string"
+                  },
+                  "contaminantSummaries": {
+                    "type": "array",
+                    "items": {
+                      "type": "object"
+                    }
+                  }
+                }
+              }
+            }
+          }
+        },
+        "required": [
+          "success",
+          "data"
+        ]
+      },
+      "AlternativeRecommendationItem": {
+        "type": "object",
+        "properties": {
+          "productId": {
+            "type": "string",
+            "format": "uuid"
+          },
+          "productName": {
+            "type": "string"
+          },
+          "brand": {
+            "type": "string"
+          },
+          "imageUrl": {
+            "type": "string",
+            "nullable": true
+          },
+          "grade": {
+            "type": "string",
+            "nullable": true
+          },
+          "cci": {
+            "type": "number",
+            "nullable": true
+          },
+          "maxClr": {
+            "type": "number",
+            "nullable": true
+          },
+          "comparisonNote": {
+            "type": "string"
+          }
+        },
+        "required": [
+          "productId",
+          "productName",
+          "brand",
+          "comparisonNote"
+        ]
+      },
+      "AlternativesEnvelopeResponse": {
+        "type": "object",
+        "properties": {
+          "success": {
+            "type": "boolean",
+            "example": true
+          },
+          "data": {
+            "type": "object",
+            "properties": {
+              "sourceProductId": {
+                "type": "string"
+              },
+              "categoryName": {
+                "type": "string"
+              },
+              "status": {
+                "type": "string",
+                "example": "Available"
+              },
+              "reasonCode": {
+                "type": "string",
+                "nullable": true
+              },
+              "alternatives": {
+                "type": "array",
+                "items": {
+                  "$ref": "#/components/schemas/AlternativeRecommendationItem"
+                }
+              }
+            },
+            "required": [
+              "sourceProductId",
+              "categoryName",
+              "status",
+              "alternatives"
+            ]
+          }
+        },
+        "required": [
+          "success",
+          "data"
+        ]
       }
     },
     "responses": {
@@ -4018,6 +5068,613 @@
           },
           "429": {
             "$ref": "#/components/responses/RateLimitedError"
+          }
+        }
+      }
+    },
+    "/api/standards": {
+      "get": {
+        "operationId": "listStandards",
+        "tags": [
+          "Standards"
+        ],
+        "summary": "List and filter regulatory reference standards",
+        "description": "Returns paginated PSQCA, Codex, and EU heavy-metal reference limits with optional filtering by category, authority, contaminant, role, standard code, or search term.",
+        "parameters": [
+          {
+            "name": "categoryId",
+            "in": "query",
+            "required": false,
+            "schema": {
+              "type": "string",
+              "format": "uuid"
+            }
+          },
+          {
+            "name": "authority",
+            "in": "query",
+            "required": false,
+            "schema": {
+              "$ref": "#/components/schemas/StandardAuthority"
+            }
+          },
+          {
+            "name": "contaminant",
+            "in": "query",
+            "required": false,
+            "schema": {
+              "$ref": "#/components/schemas/ContaminantType"
+            }
+          },
+          {
+            "name": "referenceRole",
+            "in": "query",
+            "required": false,
+            "schema": {
+              "$ref": "#/components/schemas/ReferenceRole"
+            }
+          },
+          {
+            "name": "standardCode",
+            "in": "query",
+            "required": false,
+            "schema": {
+              "type": "string"
+            },
+            "example": "PS 2102-2010"
+          },
+          {
+            "name": "q",
+            "in": "query",
+            "required": false,
+            "schema": {
+              "type": "string"
+            },
+            "example": "Mineral Water"
+          },
+          {
+            "name": "page",
+            "in": "query",
+            "required": false,
+            "schema": {
+              "type": "integer",
+              "minimum": 1,
+              "default": 1
+            }
+          },
+          {
+            "name": "limit",
+            "in": "query",
+            "required": false,
+            "schema": {
+              "type": "integer",
+              "minimum": 1,
+              "maximum": 100,
+              "default": 25
+            }
+          }
+        ],
+        "responses": {
+          "200": {
+            "description": "Paginated list of regulatory limits",
+            "content": {
+              "application/json": {
+                "schema": {
+                  "$ref": "#/components/schemas/StandardsListResponse"
+                }
+              }
+            }
+          },
+          "400": {
+            "$ref": "#/components/responses/ValidationError"
+          },
+          "429": {
+            "$ref": "#/components/responses/RateLimitedError"
+          }
+        }
+      }
+    },
+    "/api/standards/summary": {
+      "get": {
+        "operationId": "getStandardsSummary",
+        "tags": [
+          "Standards"
+        ],
+        "summary": "Get regulatory standards summary metrics",
+        "description": "Returns aggregate counts of seeded regulatory limits grouped by authority, contaminant, and reference role.",
+        "responses": {
+          "200": {
+            "description": "Standards inventory summary",
+            "content": {
+              "application/json": {
+                "schema": {
+                  "$ref": "#/components/schemas/StandardsSummaryResponse"
+                }
+              }
+            }
+          },
+          "429": {
+            "$ref": "#/components/responses/RateLimitedError"
+          }
+        }
+      }
+    },
+    "/api/standards/categories/{categoryId}": {
+      "get": {
+        "operationId": "getCategoryStandards",
+        "tags": [
+          "Standards"
+        ],
+        "summary": "Resolve primary national, Codex fallback, and EU standards for a category",
+        "description": "Runs standardResolverService for a SafeBite food category (with optional product matrix and contaminant filter) and returns both resolved limits and all matching rows.",
+        "parameters": [
+          {
+            "name": "categoryId",
+            "in": "path",
+            "required": true,
+            "schema": {
+              "type": "string",
+              "format": "uuid"
+            }
+          },
+          {
+            "name": "matrix",
+            "in": "query",
+            "required": false,
+            "schema": {
+              "type": "string"
+            },
+            "example": "Bottled Natural Mineral Water"
+          },
+          {
+            "name": "contaminant",
+            "in": "query",
+            "required": false,
+            "schema": {
+              "$ref": "#/components/schemas/ContaminantType"
+            }
+          }
+        ],
+        "responses": {
+          "200": {
+            "description": "Resolved category standards",
+            "content": {
+              "application/json": {
+                "schema": {
+                  "$ref": "#/components/schemas/CategoryStandardsResponse"
+                }
+              }
+            }
+          },
+          "400": {
+            "$ref": "#/components/responses/ValidationError"
+          },
+          "404": {
+            "$ref": "#/components/responses/NotFoundError"
+          },
+          "429": {
+            "$ref": "#/components/responses/RateLimitedError"
+          }
+        }
+      }
+    },
+    "/api/standards/{id}": {
+      "get": {
+        "operationId": "getStandardById",
+        "tags": [
+          "Standards"
+        ],
+        "summary": "Get single regulatory standard by UUID",
+        "parameters": [
+          {
+            "name": "id",
+            "in": "path",
+            "required": true,
+            "schema": {
+              "type": "string",
+              "format": "uuid"
+            }
+          }
+        ],
+        "responses": {
+          "200": {
+            "description": "Single regulatory standard record",
+            "content": {
+              "application/json": {
+                "schema": {
+                  "$ref": "#/components/schemas/StandardDetailResponse"
+                }
+              }
+            }
+          },
+          "400": {
+            "$ref": "#/components/responses/ValidationError"
+          },
+          "404": {
+            "$ref": "#/components/responses/NotFoundError"
+          },
+          "429": {
+            "$ref": "#/components/responses/RateLimitedError"
+          }
+        }
+      }
+    },
+    "/api/products": {
+      "get": {
+        "tags": [
+          "Products"
+        ],
+        "summary": "List and search food products with pagination and filters",
+        "parameters": [
+          {
+            "name": "search",
+            "in": "query",
+            "schema": {
+              "type": "string"
+            },
+            "description": "Search query across name, brand, or barcode"
+          },
+          {
+            "name": "categoryId",
+            "in": "query",
+            "schema": {
+              "type": "string",
+              "format": "uuid"
+            },
+            "description": "Filter by category UUID"
+          },
+          {
+            "name": "brand",
+            "in": "query",
+            "schema": {
+              "type": "string"
+            },
+            "description": "Filter by brand name"
+          },
+          {
+            "name": "grade",
+            "in": "query",
+            "schema": {
+              "type": "string",
+              "enum": [
+                "A",
+                "B",
+                "C",
+                "D",
+                "F"
+              ]
+            },
+            "description": "Filter by active safety grade"
+          },
+          {
+            "name": "hasBarcode",
+            "in": "query",
+            "schema": {
+              "type": "boolean"
+            },
+            "description": "Filter by barcoded vs unbarcoded/bulk products"
+          },
+          {
+            "name": "page",
+            "in": "query",
+            "schema": {
+              "type": "integer",
+              "default": 1
+            }
+          },
+          {
+            "name": "limit",
+            "in": "query",
+            "schema": {
+              "type": "integer",
+              "default": 20
+            }
+          }
+        ],
+        "responses": {
+          "200": {
+            "description": "Paginated list of food products",
+            "content": {
+              "application/json": {
+                "schema": {
+                  "$ref": "#/components/schemas/ProductsListResponse"
+                }
+              }
+            }
+          }
+        }
+      }
+    },
+    "/api/products/{id}": {
+      "get": {
+        "tags": [
+          "Products"
+        ],
+        "summary": "Get food product detail by ID or product code (e.g. S1, CS3, N2)",
+        "parameters": [
+          {
+            "name": "id",
+            "in": "path",
+            "required": true,
+            "schema": {
+              "type": "string"
+            },
+            "description": "Product UUID or product code"
+          }
+        ],
+        "responses": {
+          "200": {
+            "description": "Food product detail including research measurements and sources",
+            "content": {
+              "application/json": {
+                "schema": {
+                  "$ref": "#/components/schemas/ProductDetailResponse"
+                }
+              }
+            }
+          },
+          "404": {
+            "description": "Product not found",
+            "content": {
+              "application/json": {
+                "schema": {
+                  "$ref": "#/components/schemas/ErrorResponse"
+                }
+              }
+            }
+          }
+        }
+      }
+    },
+    "/api/products/barcode/{barcode}": {
+      "get": {
+        "tags": [
+          "Products"
+        ],
+        "summary": "Look up product by retail GTIN / EAN-13 / UPC-A barcode",
+        "description": "Supports primary and secondary variant barcodes, zero-padded 11-digit UPC-A restoration, and Open Food Facts recovered barcodes.",
+        "parameters": [
+          {
+            "name": "barcode",
+            "in": "path",
+            "required": true,
+            "schema": {
+              "type": "string"
+            },
+            "description": "Retail barcode string"
+          }
+        ],
+        "responses": {
+          "200": {
+            "description": "Matched food product with scientific laboratory measurements",
+            "content": {
+              "application/json": {
+                "schema": {
+                  "$ref": "#/components/schemas/ProductDetailResponse"
+                }
+              }
+            }
+          },
+          "404": {
+            "description": "No product found matching barcode",
+            "content": {
+              "application/json": {
+                "schema": {
+                  "$ref": "#/components/schemas/ErrorResponse"
+                }
+              }
+            }
+          }
+        }
+      }
+    },
+    "/api/categories": {
+      "get": {
+        "tags": [
+          "Categories"
+        ],
+        "summary": "List all 21 food categories with product and standard counts",
+        "responses": {
+          "200": {
+            "description": "List of food categories",
+            "content": {
+              "application/json": {
+                "schema": {
+                  "$ref": "#/components/schemas/CategoriesListResponse"
+                }
+              }
+            }
+          }
+        }
+      }
+    },
+    "/api/categories/{id}": {
+      "get": {
+        "tags": [
+          "Categories"
+        ],
+        "summary": "Get category details by ID",
+        "parameters": [
+          {
+            "name": "id",
+            "in": "path",
+            "required": true,
+            "schema": {
+              "type": "string",
+              "format": "uuid"
+            },
+            "description": "Category UUID"
+          }
+        ],
+        "responses": {
+          "200": {
+            "description": "Category details",
+            "content": {
+              "application/json": {
+                "schema": {
+                  "$ref": "#/components/schemas/CategoryDetailResponse"
+                }
+              }
+            }
+          },
+          "404": {
+            "description": "Category not found",
+            "content": {
+              "application/json": {
+                "schema": {
+                  "$ref": "#/components/schemas/ErrorResponse"
+                }
+              }
+            }
+          }
+        }
+      }
+    },
+    "/api/categories/{id}/products": {
+      "get": {
+        "tags": [
+          "Categories"
+        ],
+        "summary": "List products in a specific category",
+        "parameters": [
+          {
+            "name": "id",
+            "in": "path",
+            "required": true,
+            "schema": {
+              "type": "string",
+              "format": "uuid"
+            },
+            "description": "Category UUID"
+          },
+          {
+            "name": "search",
+            "in": "query",
+            "schema": {
+              "type": "string"
+            }
+          },
+          {
+            "name": "page",
+            "in": "query",
+            "schema": {
+              "type": "integer",
+              "default": 1
+            }
+          },
+          {
+            "name": "limit",
+            "in": "query",
+            "schema": {
+              "type": "integer",
+              "default": 20
+            }
+          }
+        ],
+        "responses": {
+          "200": {
+            "description": "Paginated list of category products",
+            "content": {
+              "application/json": {
+                "schema": {
+                  "$ref": "#/components/schemas/ProductsListResponse"
+                }
+              }
+            }
+          },
+          "404": {
+            "description": "Category not found",
+            "content": {
+              "application/json": {
+                "schema": {
+                  "$ref": "#/components/schemas/ErrorResponse"
+                }
+              }
+            }
+          }
+        }
+      }
+    },
+    "/api/safety/{productId}": {
+      "get": {
+        "tags": [
+          "Safety"
+        ],
+        "summary": "Full deterministic heavy metal safety evaluation and interpretation",
+        "description": "Evaluates product measurements against regulatory standards, calculates CLRs, computes Cumulative Contamination Index (CCI), assigns Decision-Support Grade (A-F), and generates plain-language consumer interpretations.",
+        "parameters": [
+          {
+            "name": "productId",
+            "in": "path",
+            "required": true,
+            "schema": {
+              "type": "string"
+            },
+            "description": "Product UUID or product code"
+          }
+        ],
+        "responses": {
+          "200": {
+            "description": "Deterministic safety score and plain-language interpretation",
+            "content": {
+              "application/json": {
+                "schema": {
+                  "$ref": "#/components/schemas/SafetyReportResponse"
+                }
+              }
+            }
+          },
+          "404": {
+            "description": "Product not found",
+            "content": {
+              "application/json": {
+                "schema": {
+                  "$ref": "#/components/schemas/ErrorResponse"
+                }
+              }
+            }
+          }
+        }
+      }
+    },
+    "/api/alternatives/{productId}": {
+      "get": {
+        "tags": [
+          "Alternatives"
+        ],
+        "summary": "Evidence-based safer product alternatives (FR-08)",
+        "description": "Recommends safer products within the same food category having directly comparable, product-specific analysis results under the active rule version.",
+        "parameters": [
+          {
+            "name": "productId",
+            "in": "path",
+            "required": true,
+            "schema": {
+              "type": "string"
+            },
+            "description": "Product UUID or product code"
+          }
+        ],
+        "responses": {
+          "200": {
+            "description": "Safer alternatives ranking and comparison notes",
+            "content": {
+              "application/json": {
+                "schema": {
+                  "$ref": "#/components/schemas/AlternativesEnvelopeResponse"
+                }
+              }
+            }
+          },
+          "404": {
+            "description": "Product not found",
+            "content": {
+              "application/json": {
+                "schema": {
+                  "$ref": "#/components/schemas/ErrorResponse"
+                }
+              }
+            }
           }
         }
       }
