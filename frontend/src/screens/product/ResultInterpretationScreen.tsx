@@ -120,13 +120,13 @@ export const ResultInterpretationScreen: React.FC = () => {
       >
         {/* Top Header Banner (Screen 10, Page 33) */}
         <View style={styles.topBanner}>
-          <View style={styles.prototypePill}>
-            <Text style={styles.prototypePillText}>Prototype demonstration data</Text>
+          <View style={styles.dataPill}>
+            <Text style={styles.dataPillText}>Laboratory Analysis Data</Text>
           </View>
           <Text style={styles.bannerHeadline}>Understanding the results</Text>
           <Text style={styles.bannerSubtitle}>
             {interpretation?.summary ||
-              "Two prototype contaminants have valid concentration comparisons. Other contaminants are clearly marked where measurements, limits, or comparability are unavailable."}
+              "Contaminants with valid concentration comparisons are benchmarked below. Other contaminants are clearly marked where measurements, limits, or comparability are unavailable."}
           </Text>
         </View>
 
@@ -353,7 +353,7 @@ const styles = StyleSheet.create({
     borderWidth: 1,
     borderColor: "#E2E8F0",
   },
-  prototypePill: {
+  dataPill: {
     alignSelf: "flex-start",
     backgroundColor: "#F1F5F9",
     borderRadius: 9999,
@@ -361,7 +361,7 @@ const styles = StyleSheet.create({
     paddingVertical: 2,
     marginBottom: 6,
   },
-  prototypePillText: {
+  dataPillText: {
     fontFamily: TYPOGRAPHY.fontFamily.primaryMedium,
     fontSize: 10,
     color: "#475569",

@@ -148,7 +148,7 @@ export const ProfileScreen: React.FC = () => {
               </View>
               <View style={styles.identityTextCol}>
                 <Text style={styles.overline}>
-                  {user ? "AUTHENTICATED IDENTITY" : "PROTOTYPE IDENTITY"}
+                  {user ? "AUTHENTICATED ACCOUNT" : "GUEST ACCOUNT"}
                 </Text>
                 <Text style={styles.userName} numberOfLines={1}>
                   {user?.fullName || "SafeBite user"}
@@ -339,7 +339,7 @@ export const ProfileScreen: React.FC = () => {
 
           {/* Footer Version Label (Page 62) */}
           <Text style={styles.footerLabel}>
-            SafeBite prototype • Version 1.0
+            SafeBite Mobile • Version 1.0
           </Text>
         </ScrollView>
       )}

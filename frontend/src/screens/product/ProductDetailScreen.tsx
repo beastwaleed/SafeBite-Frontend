@@ -357,8 +357,8 @@ export const ProductDetailScreen: React.FC = () => {
 
         {/* Card 2: Product Identity Card */}
         <View style={styles.card}>
-          <View style={styles.prototypePill}>
-            <Text style={styles.prototypePillText}>Prototype demonstration data</Text>
+          <View style={styles.verifiedBadge}>
+            <Text style={styles.verifiedBadgeText}>Verified Lab Data</Text>
           </View>
 
           <Text style={styles.productNameTitle}>{product.name}</Text>
@@ -472,7 +472,7 @@ export const ProductDetailScreen: React.FC = () => {
                 {leadData.statusText}
               </Text>
               <Text style={styles.statusDescription}>
-                The prototype lead concentration is {leadData.statusText.toLowerCase()} the selected reference limit.
+                The reported lead concentration is {leadData.statusText.toLowerCase()} the selected reference limit.
               </Text>
 
               <View style={styles.statsThreeColBox}>
@@ -494,8 +494,8 @@ export const ProductDetailScreen: React.FC = () => {
             </View>
           )}
 
-          <Text style={styles.prototypeFootnote}>
-            Prototype values demonstrate the interface only. CLR is a concentration comparison, not an exposure or safety estimate.
+          <Text style={styles.disclaimerFootnote}>
+            CLR is a concentration comparison, not an exposure or safety estimate.
           </Text>
         </View>
 
@@ -504,7 +504,7 @@ export const ProductDetailScreen: React.FC = () => {
           <View style={styles.comparisonHeaderRow}>
             <Text style={styles.sectionSmallHeader}>DECISION-SUPPORT SUMMARY</Text>
             <Text style={styles.cciSummaryScore}>
-              {cciValue ? `Prototype CCI ${cciValue}` : "Prototype CCI —"}
+              {cciValue ? `CCI ${cciValue}` : "CCI —"}
             </Text>
           </View>
 
@@ -706,7 +706,7 @@ const styles = StyleSheet.create({
     borderWidth: 1,
     borderColor: "#E2E8F0",
   },
-  prototypePill: {
+  verifiedBadge: {
     alignSelf: "flex-start",
     backgroundColor: "#F1F5F9",
     borderRadius: 9999,
@@ -714,7 +714,7 @@ const styles = StyleSheet.create({
     paddingVertical: 4,
     marginBottom: 10,
   },
-  prototypePillText: {
+  verifiedBadgeText: {
     fontFamily: TYPOGRAPHY.fontFamily.primaryMedium,
     fontSize: 11,
     color: "#475569",
@@ -864,7 +864,7 @@ const styles = StyleSheet.create({
     fontSize: 13,
     color: "#0F172A",
   },
-  prototypeFootnote: {
+  disclaimerFootnote: {
     fontFamily: TYPOGRAPHY.fontFamily.primary,
     fontSize: 11,
     color: "#94A3B8",

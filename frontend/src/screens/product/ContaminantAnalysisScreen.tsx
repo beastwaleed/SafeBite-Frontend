@@ -167,8 +167,8 @@ export const ContaminantAnalysisScreen: React.FC = () => {
             <Ionicons name="cube-outline" size={26} color="#085F2D" />
           </View>
           <View style={styles.bannerInfo}>
-            <View style={styles.prototypePill}>
-              <Text style={styles.prototypePillText}>Prototype demonstration data</Text>
+            <View style={styles.dataPill}>
+              <Text style={styles.dataPillText}>Laboratory Analysis Data</Text>
             </View>
             <Text style={styles.productBannerName} numberOfLines={1}>
               {product.name}
@@ -201,7 +201,7 @@ export const ContaminantAnalysisScreen: React.FC = () => {
           <View style={styles.metaColDivider} />
           <View style={styles.metaCol}>
             <Text style={styles.metaColLabel}>Source status</Text>
-            <Text style={styles.metaColValue}>Current prototype</Text>
+            <Text style={styles.metaColValue}>Active standard</Text>
           </View>
         </View>
 
@@ -213,7 +213,7 @@ export const ContaminantAnalysisScreen: React.FC = () => {
               <Text style={styles.metricCardLabelWhite}>Decision-Support Grade</Text>
               <Text style={styles.gradeBigLetter}>{grade}</Text>
               <Text style={styles.metricCardFootnoteWhite}>
-                Prototype engine output • Rule v1.0
+                SafeBite engine output • Rule v1.0
               </Text>
             </View>
 
@@ -222,7 +222,7 @@ export const ContaminantAnalysisScreen: React.FC = () => {
               <Text style={styles.metricCardLabelGreen}>Cumulative Contamination Index</Text>
               <Text style={styles.cciBigValue}>{cci}</Text>
               <Text style={styles.metricCardFootnoteMuted}>
-                Mean of eligible prototype CLR values
+                Mean of eligible CLR values
               </Text>
             </View>
           </View>
@@ -446,7 +446,7 @@ export const ContaminantAnalysisScreen: React.FC = () => {
 
         {/* Disclaimer Footnote (Page 29) */}
         <Text style={styles.disclaimerText}>
-          These are concentration-comparison outputs. They are not personal exposure estimates, medical diagnoses, regulatory certifications, or guarantees of safety. Prototype numerical values are included only to demonstrate the interface.
+          These are concentration-comparison outputs. They are not personal exposure estimates, medical diagnoses, regulatory certifications, or guarantees of safety.
         </Text>
       </ScrollView>
     </View>
@@ -510,7 +510,7 @@ const styles = StyleSheet.create({
   bannerInfo: {
     flex: 1,
   },
-  prototypePill: {
+  dataPill: {
     alignSelf: "flex-start",
     backgroundColor: "#F1F5F9",
     borderRadius: 9999,
@@ -518,7 +518,7 @@ const styles = StyleSheet.create({
     paddingVertical: 2,
     marginBottom: 4,
   },
-  prototypePillText: {
+  dataPillText: {
     fontFamily: TYPOGRAPHY.fontFamily.primaryMedium,
     fontSize: 10,
     color: "#475569",

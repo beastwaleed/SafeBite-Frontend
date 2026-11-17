@@ -180,9 +180,6 @@ export const HomeDashboardScreen: React.FC<HomeDashboardScreenProps> = ({ naviga
           <View style={styles.sectionHeaderRow}>
             <View style={styles.sectionTitleRow}>
               <Text style={styles.sectionTitle}>Recently viewed</Text>
-              <View style={styles.prototypeBadge}>
-                <Text style={styles.prototypeBadgeText}>Prototype data</Text>
-              </View>
             </View>
             <TouchableOpacity
               activeOpacity={0.7}
@@ -431,18 +428,6 @@ const styles = StyleSheet.create({
     fontFamily: TYPOGRAPHY.fontFamily.primaryBold,
     fontSize: 18,
     color: "#084D25",
-  },
-  prototypeBadge: {
-    backgroundColor: "#E2ECE4",
-    paddingHorizontal: 8,
-    paddingVertical: 3,
-    borderRadius: 12,
-    marginLeft: 8,
-  },
-  prototypeBadgeText: {
-    fontFamily: TYPOGRAPHY.fontFamily.primaryMedium,
-    fontSize: 11,
-    color: "#4A624E",
   },
   viewAllLink: {
     fontFamily: TYPOGRAPHY.fontFamily.primaryBold,
