@@ -43,6 +43,38 @@ export const ENDPOINTS = {
     SIGNED_URL: "/api/storage/signed-url",
     FILES: "/api/storage/files",
   },
+
+  // Products Discovery & Lookup (Stage 4 & 5)
+  PRODUCTS: {
+    LIST: "/api/products",
+    DETAIL: (id: string) => `/api/products/${id}`,
+    BY_BARCODE: (barcode: string) => `/api/products/barcode/${barcode}`,
+  },
+
+  // Food Categories (Stage 4)
+  CATEGORIES: {
+    LIST: "/api/categories",
+    DETAIL: (id: string) => `/api/categories/${id}`,
+    PRODUCTS: (id: string) => `/api/categories/${id}/products`,
+  },
+
+  // Safety & Contaminants Evaluation (Stage 5)
+  SAFETY: {
+    EVALUATE: (productId: string) => `/api/safety/${productId}`,
+  },
+
+  // Safer Product Alternatives (Stage 5)
+  ALTERNATIVES: {
+    RECOMMEND: (productId: string) => `/api/alternatives/${productId}`,
+  },
+
+  // Regulatory Standards & Limits (Stage 5)
+  STANDARDS: {
+    LIST: "/api/standards",
+    SUMMARY: "/api/standards/summary",
+    BY_CATEGORY: (categoryId: string) => `/api/standards/categories/${categoryId}`,
+    DETAIL: (id: string) => `/api/standards/${id}`,
+  },
 } as const;
 
 export default ENDPOINTS;
