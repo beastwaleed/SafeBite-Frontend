@@ -77,6 +77,22 @@ export const userService = {
   },
 
   /**
+   * Add a product to favorites.
+   * Backend Endpoint: POST /api/user/favorites
+   */
+  async addFavorite(productId: string): Promise<void> {
+    await apiClient.post(ENDPOINTS.USER.FAVORITES, { productId });
+  },
+
+  /**
+   * Remove a product from favorites.
+   * Backend Endpoint: DELETE /api/user/favorites/{productId}
+   */
+  async removeFavorite(productId: string): Promise<void> {
+    await apiClient.delete(ENDPOINTS.USER.FAVORITE_ITEM(productId));
+  },
+
+  /**
    * Fetch user's contaminant watchlist.
    * Backend Endpoint: GET /api/user/watchlist
    */

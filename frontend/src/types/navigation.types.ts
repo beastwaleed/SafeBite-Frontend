@@ -20,6 +20,10 @@ export type AppTabParamList = {
 export type AppStackParamList = {
   MainTabs: NavigatorScreenParams<AppTabParamList> | undefined;
   Search: { initialQuery?: string; categoryId?: string } | undefined;
+  ProductDetail: { productId: string };
+  ContaminantAnalysis: { productId: string };
+  ResultInterpretation: { productId: string };
+  ResearchEvidence: { productId: string; categoryId?: string };
 };
 
 export type RootStackParamList = {

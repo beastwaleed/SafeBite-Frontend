@@ -167,11 +167,16 @@ export interface CategorySummaryItem {
 }
 
 export interface ProductAnalysisSnapshot {
+  id?: string;
   grade?: string | null;
   cci?: number | null;
   maxClr?: number | null;
-  statusText: string;
+  statusText?: string;
+  overallStatusText?: string;
+  isGradeEligible?: boolean;
   reasonCode?: string | null;
+  ruleVersion?: string;
+  clrBreakdown?: any[];
   calculatedAt: string;
 }
 
@@ -344,10 +349,14 @@ export interface SafetyInterpretation {
   evidenceTransparencyNotice: string;
   disclaimer: string;
   contaminantSummaries?: Array<{
-    contaminant: ContaminantType;
-    statusText: string;
+    contaminant: ContaminantType | string;
+    symbol?: string;
+    status?: string;
+    statusText?: string;
     clr?: number | null;
     message?: string;
+    description?: string;
+    referenceLimitApplied?: string | null;
   }>;
 }
 

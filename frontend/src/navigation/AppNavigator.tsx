@@ -10,6 +10,10 @@ import { BarcodeScannerScreen } from "../screens/scan/BarcodeScannerScreen";
 import { AskAIPlaceholderScreen } from "../screens/placeholders/AskAIPlaceholderScreen";
 import { SavedProductsScreen } from "../screens/saved/SavedProductsScreen";
 import { SearchProductsScreen } from "../screens/search/SearchProductsScreen";
+import { ProductDetailScreen } from "../screens/product/ProductDetailScreen";
+import { ContaminantAnalysisScreen } from "../screens/product/ContaminantAnalysisScreen";
+import { ResultInterpretationScreen } from "../screens/product/ResultInterpretationScreen";
+import { ResearchEvidenceScreen } from "../screens/product/ResearchEvidenceScreen";
 import { COLORS, TYPOGRAPHY, DIMENSIONS } from "../constants/theme";
 
 const Tab = createBottomTabNavigator<AppTabParamList>();
@@ -92,6 +96,10 @@ export const AppNavigator: React.FC = () => {
     >
       <Stack.Screen name="MainTabs" component={MainTabsNavigator} />
       <Stack.Screen name="Search" component={SearchProductsScreen} />
+      <Stack.Screen name="ProductDetail" component={ProductDetailScreen} />
+      <Stack.Screen name="ContaminantAnalysis" component={ContaminantAnalysisScreen} />
+      <Stack.Screen name="ResultInterpretation" component={ResultInterpretationScreen} />
+      <Stack.Screen name="ResearchEvidence" component={ResearchEvidenceScreen} />
     </Stack.Navigator>
   );
 };

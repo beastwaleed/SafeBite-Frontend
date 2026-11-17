@@ -388,7 +388,9 @@ export const BarcodeScannerScreen: React.FC = () => {
               <TouchableOpacity
                 style={styles.sheetPrimaryButton}
                 onPress={() => {
-                  alert(`Product selected: ${foundProduct.name} (${foundProduct.id})`);
+                  const id = foundProduct.id;
+                  resumeScanning();
+                  navigation.navigate("ProductDetail", { productId: id });
                 }}
                 activeOpacity={0.88}
               >

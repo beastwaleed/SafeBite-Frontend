@@ -638,8 +638,7 @@ export const SearchProductsScreen: React.FC = () => {
         key={item.id}
         style={styles.productCard}
         onPress={() => {
-          // Open detail preview or navigate
-          alert(`Selected: ${item.name} (${item.brand})`);
+          navigation.navigate("ProductDetail", { productId: item.id });
         }}
         activeOpacity={0.88}
       >

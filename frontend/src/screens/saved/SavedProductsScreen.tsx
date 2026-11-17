@@ -176,12 +176,25 @@ export const SavedProductsScreen: React.FC<SavedProductsScreenProps> = ({ naviga
           </View>
         ) : (
           <View style={styles.listContainer}>
-            {currentList.map((item, idx) => (
-              <SafeBiteCard key={item.id || idx} style={styles.productCard}>
-                <Text style={styles.productName}>{item.name || "Packaged Food Product"}</Text>
-                <Text style={styles.productBrand}>{item.brand || "Category Sample"}</Text>
-              </SafeBiteCard>
-            ))}
+            {currentList.map((item, idx) => {
+              const pId = item.productId || (item as any).product?.id || item.id;
+              return (
+                <TouchableOpacity
+                  key={item.id || idx}
+                  activeOpacity={0.8}
+                  onPress={() => {
+                    if (pId) {
+                      (navigation as any).navigate("ProductDetail", { productId: pId });
+                    }
+                  }}
+                >
+                  <SafeBiteCard style={styles.productCard}>
+                    <Text style={styles.productName}>{item.name || "Packaged Food Product"}</Text>
+                    <Text style={styles.productBrand}>{item.brand || "Category Sample"}</Text>
+                  </SafeBiteCard>
+                </TouchableOpacity>
+              );
+            })}
           </View>
         )}
 
