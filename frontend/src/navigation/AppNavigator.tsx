@@ -1,5 +1,5 @@
 import React from "react";
-import { StyleSheet, Platform, View } from "react-native";
+import { StyleSheet, Platform } from "react-native";
 import { createBottomTabNavigator } from "@react-navigation/bottom-tabs";
 import { Ionicons } from "@expo/vector-icons";
 import { AppTabParamList } from "../types/navigation.types";
@@ -22,7 +22,7 @@ export const AppNavigator: React.FC = () => {
         tabBarInactiveTintColor: "#7A8C7F",
         tabBarStyle: styles.tabBar,
         tabBarLabelStyle: styles.tabBarLabel,
-        tabBarIcon: ({ focused, color }) => {
+        tabBarIcon: ({ color }) => {
           let iconName: keyof typeof Ionicons.glyphMap;
 
           switch (route.name) {
@@ -45,15 +45,7 @@ export const AppNavigator: React.FC = () => {
               iconName = "ellipse-outline";
           }
 
-          if (focused) {
-            return (
-              <View style={styles.activePillContainer}>
-                <Ionicons name={iconName} size={22} color={COLORS.primary} />
-              </View>
-            );
-          }
-
-          return <Ionicons name={iconName} size={22} color={color} />;
+          return <Ionicons name={iconName} size={24} color={color} />;
         },
       })}
     >
@@ -99,14 +91,6 @@ const styles = StyleSheet.create({
   tabBarLabel: {
     fontFamily: TYPOGRAPHY.fontFamily.primaryMedium,
     fontSize: 11,
-  },
-  activePillContainer: {
-    backgroundColor: "#EDF4EE",
-    borderRadius: 16,
-    paddingHorizontal: 16,
-    paddingVertical: 4,
-    alignItems: "center",
-    justifyContent: "center",
   },
 });
 
