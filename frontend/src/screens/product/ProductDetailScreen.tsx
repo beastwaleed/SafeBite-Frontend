@@ -21,6 +21,11 @@ import productsService from "../../api/products.service";
 import userService from "../../api/user.service";
 import recentViewStorage from "../../storage/recentViewStorage";
 import { ProductDetail, SafetyReportData } from "../../types/api.types";
+import { useAuth } from "../../context/AuthContext";
+import {
+  assessProductHealthSafety,
+  ProductHealthSafetyAssessment,
+} from "../../utils/healthSafetyEvaluator";
 
 type ProductDetailNavProp = NativeStackNavigationProp<AppStackParamList, "ProductDetail">;
 type ProductDetailRouteProp = RouteProp<AppStackParamList, "ProductDetail">;
@@ -30,6 +35,7 @@ export const ProductDetailScreen: React.FC = () => {
   const navigation = useNavigation<ProductDetailNavProp>();
   const route = useRoute<ProductDetailRouteProp>();
   const { productId } = route.params;
+  const { user } = useAuth();
 
   const [product, setProduct] = useState<ProductDetail | null>(null);
   const [safetyReport, setSafetyReport] = useState<SafetyReportData | null>(null);
@@ -38,6 +44,8 @@ export const ProductDetailScreen: React.FC = () => {
   const [isSaved, setIsSaved] = useState<boolean>(false);
   const [isWatchlisted, setIsWatchlisted] = useState<boolean>(false);
   const [isCacheExpired, setIsCacheExpired] = useState<boolean>(false);
+  const [showEvidenceInfo, setShowEvidenceInfo] = useState<boolean>(false);
+  const [healthAssessment, setHealthAssessment] = useState<ProductHealthSafetyAssessment | null>(null);
 
   // Shimmer pulse animation for loading skeleton (Screen 8.5)
   const shimmerAnim = useRef(new Animated.Value(0.3)).current;
@@ -121,6 +129,21 @@ export const ProductDetailScreen: React.FC = () => {
       } catch {
         // Non-blocking
       }
+
+      // 4. Compute Personalized Health Safety Assessment
+      let activeTags = user?.healthConsent ? user?.healthTags : [];
+      if (!activeTags || activeTags.length === 0) {
+        try {
+          const profile = await userService.getHealthProfile();
+          if (profile.consent && profile.tags) {
+            activeTags = profile.tags;
+          }
+        } catch {
+          // Non-blocking
+        }
+      }
+      const assessment = assessProductHealthSafety(prod, activeTags);
+      setHealthAssessment(assessment);
     } catch {
       setIsError(true);
     } finally {
@@ -460,6 +483,112 @@ export const ProductDetailScreen: React.FC = () => {
           </View>
         </View>
 
+        {/* Personal Health Context Assessment Card */}
+        {healthAssessment?.hasHealthProfile ? (
+          <View style={styles.card}>
+            <View style={styles.healthHeaderRow}>
+              <View style={styles.healthTitleWrap}>
+                <Ionicons
+                  name={
+                    healthAssessment.overallStatus === "SAFE"
+                      ? "shield-checkmark"
+                      : healthAssessment.overallStatus === "AVOID"
+                      ? "alert-circle"
+                      : "warning"
+                  }
+                  size={18}
+                  color={
+                    healthAssessment.overallStatus === "SAFE"
+                      ? "#059669"
+                      : healthAssessment.overallStatus === "AVOID"
+                      ? "#DC2626"
+                      : "#D97706"
+                  }
+                  style={{ marginRight: 6 }}
+                />
+                <Text style={styles.sectionSmallHeader}>HEALTH PROFILE ASSESSMENT</Text>
+              </View>
+
+              <View
+                style={[
+                  styles.healthStatusBadge,
+                  healthAssessment.overallStatus === "SAFE" && { backgroundColor: "#DCFCE7" },
+                  healthAssessment.overallStatus === "AVOID" && { backgroundColor: "#FEE2E2" },
+                  healthAssessment.overallStatus === "CAUTION" && { backgroundColor: "#FEF3C7" },
+                  healthAssessment.overallStatus === "UNTESTED" && { backgroundColor: "#F1F5F9" },
+                ]}
+              >
+                <Text
+                  style={[
+                    styles.healthStatusBadgeText,
+                    healthAssessment.overallStatus === "SAFE" && { color: "#166534" },
+                    healthAssessment.overallStatus === "AVOID" && { color: "#991B1B" },
+                    healthAssessment.overallStatus === "CAUTION" && { color: "#92400E" },
+                    healthAssessment.overallStatus === "UNTESTED" && { color: "#475569" },
+                  ]}
+                >
+                  {healthAssessment.overallStatus === "SAFE"
+                    ? "Safe for you"
+                    : healthAssessment.overallStatus === "AVOID"
+                    ? "Not recommended"
+                    : healthAssessment.overallStatus === "CAUTION"
+                    ? "Dietary advisory"
+                    : "Unverified"}
+                </Text>
+              </View>
+            </View>
+
+            <Text style={styles.healthHeadlineText}>{healthAssessment.overallHeadline}</Text>
+            <Text style={styles.healthSummaryText}>{healthAssessment.overallSummary}</Text>
+
+            {/* Breakdown per active health tag */}
+            <View style={styles.healthTagsList}>
+              {healthAssessment.evaluations.map((item, idx) => (
+                <View key={item.tag} style={[styles.healthTagRow, idx > 0 && styles.healthTagRowBorder]}>
+                  <View style={styles.healthTagHeader}>
+                    <View style={styles.healthTagTitleWrap}>
+                      <Ionicons name={item.icon} size={15} color="#085F2D" style={{ marginRight: 6 }} />
+                      <Text style={styles.healthTagTitle}>{item.title}</Text>
+                    </View>
+                    <View
+                      style={[
+                        styles.tagPill,
+                        item.status === "SAFE" && { backgroundColor: "#DCFCE7" },
+                        item.status === "AVOID" && { backgroundColor: "#FEE2E2" },
+                        item.status === "CAUTION" && { backgroundColor: "#FEF3C7" },
+                        item.status === "UNTESTED" && { backgroundColor: "#F1F5F9" },
+                      ]}
+                    >
+                      <Text
+                        style={[
+                          styles.tagPillText,
+                          item.status === "SAFE" && { color: "#166534" },
+                          item.status === "AVOID" && { color: "#991B1B" },
+                          item.status === "CAUTION" && { color: "#92400E" },
+                          item.status === "UNTESTED" && { color: "#475569" },
+                        ]}
+                      >
+                        {item.status === "SAFE" ? "Safe" : item.status === "AVOID" ? "Avoid" : "Advisory"}
+                      </Text>
+                    </View>
+                  </View>
+                  <Text style={styles.healthTagReason}>{item.explanation}</Text>
+                </View>
+              ))}
+            </View>
+          </View>
+        ) : (
+          <View style={styles.healthPromptCard}>
+            <Ionicons name="heart-circle-outline" size={24} color="#085F2D" style={{ marginRight: 12 }} />
+            <View style={{ flex: 1 }}>
+              <Text style={styles.healthPromptTitle}>Personalized Health Guidance</Text>
+              <Text style={styles.healthPromptBody}>
+                Configure health tags (Pregnancy, Infant, Kidney, Hypertension) in your profile to check custom consumption safety.
+              </Text>
+            </View>
+          </View>
+        )}
+
         {/* Card 3: Evidence Level Card (Page 21) */}
         <View style={styles.card}>
           <Text style={styles.sectionSmallHeader}>EVIDENCE LEVEL</Text>
@@ -468,35 +597,34 @@ export const ProductDetailScreen: React.FC = () => {
               <Text style={styles.evidencePillText}>{primaryEvidenceLevel}</Text>
             </View>
             <TouchableOpacity
-              onPress={() =>
-                Alert.alert(
-                  "Evidence Level",
-                  "Product-specific describes how directly the research record relates to this item. Evidence level is not a product safety rating."
-                )
-              }
+              onPress={() => setShowEvidenceInfo(!showEvidenceInfo)}
               hitSlop={{ top: 8, bottom: 8, left: 8, right: 8 }}
             >
-              <Ionicons name="information-circle-outline" size={20} color="#085F2D" />
+              <Ionicons
+                name={showEvidenceInfo ? "information-circle" : "information-circle-outline"}
+                size={20}
+                color="#085F2D"
+              />
             </TouchableOpacity>
           </View>
-          <Text style={styles.evidenceFootnote}>
-            Product-specific describes how directly the research record relates to this item. Evidence level is not a product safety rating.
-          </Text>
+          {showEvidenceInfo && (
+            <View style={styles.evidenceInfoBox}>
+              <Text style={styles.evidenceInfoText}>
+                {primaryEvidenceLevel} describes how directly the research record relates to this item. Evidence level is not a product safety rating.
+              </Text>
+            </View>
+          )}
         </View>
 
         {/* Card 4: Contaminant Lead (Pb) Comparison Card (Screens 8, 8.2, 8.3) */}
         <View style={styles.card}>
           <View style={styles.comparisonHeaderRow}>
             <Text style={styles.sectionSmallHeader}>LEAD (PB) COMPARISON</Text>
-            <View style={styles.ruleBadge}>
-              <Text style={styles.ruleBadgeText}>
-                {leadData.state === "NOT_TESTED"
-                  ? "NO_MEASUREMENT"
-                  : leadData.state === "INSUFFICIENT"
-                  ? "MIN_ELIGIBLE_NOT_MET"
-                  : displayRule}
-              </Text>
-            </View>
+            {leadData.state === "TESTED" && displayRule ? (
+              <View style={styles.ruleBadge}>
+                <Text style={styles.ruleBadgeText}>{displayRule}</Text>
+              </View>
+            ) : null}
           </View>
 
           {leadData.state === "NOT_TESTED" ? (
@@ -872,11 +1000,122 @@ const styles = StyleSheet.create({
     fontSize: 12,
     color: "#085F2D",
   },
+  evidenceInfoBox: {
+    backgroundColor: "#EFF6F1",
+    borderRadius: 8,
+    padding: 10,
+    marginTop: 6,
+    borderWidth: 1,
+    borderColor: "#D2E5D6",
+  },
+  evidenceInfoText: {
+    fontFamily: TYPOGRAPHY.fontFamily.primary,
+    fontSize: 12,
+    color: "#085F2D",
+    lineHeight: 16,
+  },
   evidenceFootnote: {
     fontFamily: TYPOGRAPHY.fontFamily.primary,
     fontSize: 12,
     color: "#64748B",
     lineHeight: 16,
+  },
+  healthHeaderRow: {
+    flexDirection: "row",
+    alignItems: "center",
+    justifyContent: "space-between",
+    marginBottom: 8,
+  },
+  healthTitleWrap: {
+    flexDirection: "row",
+    alignItems: "center",
+  },
+  healthStatusBadge: {
+    paddingHorizontal: 8,
+    paddingVertical: 3,
+    borderRadius: 6,
+  },
+  healthStatusBadgeText: {
+    fontFamily: TYPOGRAPHY.fontFamily.primaryBold,
+    fontSize: 11,
+  },
+  healthHeadlineText: {
+    fontFamily: TYPOGRAPHY.fontFamily.primaryBold,
+    fontSize: 15,
+    color: "#0F172A",
+    marginBottom: 4,
+  },
+  healthSummaryText: {
+    fontFamily: TYPOGRAPHY.fontFamily.primary,
+    fontSize: 12,
+    color: "#475569",
+    lineHeight: 17,
+    marginBottom: 10,
+  },
+  healthTagsList: {
+    backgroundColor: "#F8FAFC",
+    borderRadius: 10,
+    paddingHorizontal: 12,
+    paddingVertical: 4,
+  },
+  healthTagRow: {
+    paddingVertical: 8,
+  },
+  healthTagRowBorder: {
+    borderTopWidth: 1,
+    borderTopColor: "#E2E8F0",
+  },
+  healthTagHeader: {
+    flexDirection: "row",
+    alignItems: "center",
+    justifyContent: "space-between",
+    marginBottom: 3,
+  },
+  healthTagTitleWrap: {
+    flexDirection: "row",
+    alignItems: "center",
+  },
+  healthTagTitle: {
+    fontFamily: TYPOGRAPHY.fontFamily.primarySemiBold,
+    fontSize: 13,
+    color: "#0F172A",
+  },
+  tagPill: {
+    paddingHorizontal: 6,
+    paddingVertical: 2,
+    borderRadius: 4,
+  },
+  tagPillText: {
+    fontFamily: TYPOGRAPHY.fontFamily.primaryMedium,
+    fontSize: 10,
+  },
+  healthTagReason: {
+    fontFamily: TYPOGRAPHY.fontFamily.primary,
+    fontSize: 11,
+    color: "#64748B",
+    lineHeight: 15,
+  },
+  healthPromptCard: {
+    backgroundColor: "#FFFFFF",
+    borderRadius: 14,
+    padding: 14,
+    flexDirection: "row",
+    alignItems: "center",
+    marginBottom: 12,
+    borderWidth: 1,
+    borderColor: "#E2E8F0",
+  },
+  healthPromptTitle: {
+    fontFamily: TYPOGRAPHY.fontFamily.primarySemiBold,
+    fontSize: 13,
+    color: "#085F2D",
+  },
+  healthPromptBody: {
+    fontFamily: TYPOGRAPHY.fontFamily.primary,
+    fontSize: 11,
+    color: "#64748B",
+    marginTop: 2,
+    lineHeight: 15,
   },
   comparisonHeaderRow: {
     flexDirection: "row",

@@ -22,6 +22,8 @@ import { AppStackParamList } from "../../types/navigation.types";
 import { COLORS, TYPOGRAPHY } from "../../constants/theme";
 import productsService from "../../api/products.service";
 import userService from "../../api/user.service";
+import { useAuth } from "../../context/AuthContext";
+import { assessProductHealthSafety } from "../../utils/healthSafetyEvaluator";
 import {
   ProductListItem,
   CategorySummaryItem,
@@ -54,6 +56,7 @@ export const SearchProductsScreen: React.FC = () => {
   const insets = useSafeAreaInsets();
   const navigation = useNavigation<SearchScreenNavProp>();
   const route = useRoute<SearchScreenRouteProp>();
+  const { user } = useAuth();
 
   // Search input state
   const [searchQuery, setSearchQuery] = useState(route.params?.initialQuery || "");
@@ -649,6 +652,10 @@ export const SearchProductsScreen: React.FC = () => {
     }
 
     const thumbnailBg = getThumbnailColor(item.category?.name || item.name);
+    const healthCheck =
+      user?.healthConsent && user?.healthTags && user.healthTags.length > 0
+        ? assessProductHealthSafety(item, user.healthTags)
+        : null;
 
     return (
       <TouchableOpacity
@@ -681,12 +688,60 @@ export const SearchProductsScreen: React.FC = () => {
             {item.name}
           </Text>
 
-          {/* Status Badge */}
-          <View style={[styles.statusPill, { backgroundColor: statusBg }]}>
-            <Text style={[styles.statusPillText, { color: statusTextColor }]}>
-              {grade ? `Grade ${grade} • ` : ""}
-              {statusText}
-            </Text>
+          {/* Badges Row: Status + Health Safety */}
+          <View style={styles.cardBadgesRow}>
+            <View style={[styles.statusPill, { backgroundColor: statusBg }]}>
+              <Text style={[styles.statusPillText, { color: statusTextColor }]}>
+                {grade ? `Grade ${grade} • ` : ""}
+                {statusText}
+              </Text>
+            </View>
+
+            {healthCheck && (
+              <View
+                style={[
+                  styles.healthPill,
+                  healthCheck.overallStatus === "SAFE" && { backgroundColor: "#DCFCE7" },
+                  healthCheck.overallStatus === "AVOID" && { backgroundColor: "#FEE2E2" },
+                  healthCheck.overallStatus === "CAUTION" && { backgroundColor: "#FEF3C7" },
+                  healthCheck.overallStatus === "UNTESTED" && { backgroundColor: "#F1F5F9" },
+                ]}
+              >
+                <Ionicons
+                  name={
+                    healthCheck.overallStatus === "SAFE"
+                      ? "shield-checkmark"
+                      : healthCheck.overallStatus === "AVOID"
+                      ? "alert-circle"
+                      : "warning"
+                  }
+                  size={10}
+                  color={
+                    healthCheck.overallStatus === "SAFE"
+                      ? "#166534"
+                      : healthCheck.overallStatus === "AVOID"
+                      ? "#991B1B"
+                      : "#92400E"
+                  }
+                  style={{ marginRight: 3 }}
+                />
+                <Text
+                  style={[
+                    styles.healthPillText,
+                    healthCheck.overallStatus === "SAFE" && { color: "#166534" },
+                    healthCheck.overallStatus === "AVOID" && { color: "#991B1B" },
+                    healthCheck.overallStatus === "CAUTION" && { color: "#92400E" },
+                    healthCheck.overallStatus === "UNTESTED" && { color: "#475569" },
+                  ]}
+                >
+                  {healthCheck.overallStatus === "SAFE"
+                    ? "Safe for you"
+                    : healthCheck.overallStatus === "AVOID"
+                    ? "Avoid"
+                    : "Advisory"}
+                </Text>
+              </View>
+            )}
           </View>
         </View>
 
@@ -1059,6 +1114,23 @@ const styles = StyleSheet.create({
     fontSize: 15,
     color: "#202923",
     marginBottom: 6,
+  },
+  cardBadgesRow: {
+    flexDirection: "row",
+    alignItems: "center",
+    flexWrap: "wrap",
+    gap: 6,
+  },
+  healthPill: {
+    flexDirection: "row",
+    alignItems: "center",
+    paddingHorizontal: 6,
+    paddingVertical: 3,
+    borderRadius: 6,
+  },
+  healthPillText: {
+    fontFamily: TYPOGRAPHY.fontFamily.primaryMedium,
+    fontSize: 10,
   },
   statusPill: {
     alignSelf: "flex-start",

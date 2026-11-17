@@ -228,12 +228,9 @@ export const ContaminantAnalysisScreen: React.FC = () => {
           </View>
         ) : (
           <View style={styles.insufficientDataCard}>
-            <View style={styles.insufficientBadge}>
-              <Text style={styles.insufficientBadgeText}>MIN_ELIGIBLE_NOT_MET</Text>
-            </View>
             <Text style={styles.insufficientTitle}>Insufficient Data</Text>
             <Text style={styles.insufficientDescription}>
-              Decision-Support Grade and CCI are not produced for this state.
+              Decision-Support Grade and CCI are not produced because the minimum eligible contaminant requirement was not met.
             </Text>
           </View>
         )}
