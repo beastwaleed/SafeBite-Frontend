@@ -9,7 +9,6 @@ import {
   Animated,
   Modal,
   TextInput,
-  ScrollView,
   Dimensions,
 } from "react-native";
 import { StatusBar } from "expo-status-bar";
@@ -27,15 +26,7 @@ const { width: SCREEN_WIDTH } = Dimensions.get("window");
 const RETICLE_WIDTH = Math.min(SCREEN_WIDTH * 0.76, 300);
 const RETICLE_HEIGHT = 180;
 
-type ScannerState = "SCANNING" | "SEARCHING" | "PRODUCT_FOUND" | "BARCODE_NOT_FOUND" | "UNAVAILABLE";
-
-// Sample seeded test barcodes from backend seed (commit 66dcb7a)
-const SEEDED_TEST_BARCODES = [
-  { barcode: "8964000585283", label: "Catty chins Corn Snack (Grade F, Lead 2.4 CLR)" },
-  { barcode: "8964000000001", label: "National Tomato Ketchup" },
-  { barcode: "8964000123456", label: "Tapal Danedar Tea" },
-  { barcode: "8964000999999", label: "Unknown Test Barcode (404 Not Found)" },
-];
+type ScannerState = "SCANNING" | "SEARCHING" | "PRODUCT_FOUND" | "BARCODE_NOT_FOUND";
 
 export const BarcodeScannerScreen: React.FC = () => {
   const insets = useSafeAreaInsets();
@@ -57,6 +48,13 @@ export const BarcodeScannerScreen: React.FC = () => {
 
   // Animated laser scan line
   const scanLineAnim = useRef(new Animated.Value(0)).current;
+
+  // Automatically request camera access on mount if not yet granted
+  useEffect(() => {
+    if (Platform.OS !== "web" && permission && !permission.granted && permission.canAskAgain) {
+      requestPermission();
+    }
+  }, [permission?.status]);
 
   // Start animated laser loop while scanning
   useEffect(() => {
@@ -121,13 +119,25 @@ export const BarcodeScannerScreen: React.FC = () => {
   };
 
   // -------------------------------------------------------------
+  // Initial Loading State (Permission probe)
+  // -------------------------------------------------------------
+  if (!permission && Platform.OS !== "web") {
+    return (
+      <View style={[styles.container, styles.errorContainer]}>
+        <StatusBar style="light" />
+        <ActivityIndicator size="large" color={COLORS.primary} />
+      </View>
+    );
+  }
+
+  // -------------------------------------------------------------
   // Screen 6.1 (Page 9): Camera Permission Needed State
   // -------------------------------------------------------------
-  if (permission && !permission.granted && !permission.canAskAgain) {
+  if (Platform.OS !== "web" && permission && !permission.granted) {
     return (
       <View style={[styles.container, styles.errorContainer, { paddingTop: topInset + 20 }]}>
         <StatusBar style="light" />
-        
+
         {/* Top Close Button */}
         <TouchableOpacity
           style={styles.floatingCloseButton}
@@ -143,15 +153,16 @@ export const BarcodeScannerScreen: React.FC = () => {
           </View>
           <Text style={styles.stateTitle}>Camera permission needed</Text>
           <Text style={styles.stateDescription}>
-            Allow access in your device settings to scan a product barcode.
+            SafeBite requires camera access to scan food package barcodes. Please grant camera permission to continue.
           </Text>
 
           <TouchableOpacity
             style={styles.primaryActionButton}
-            onPress={requestPermission}
+            onPress={() => requestPermission()}
             activeOpacity={0.88}
           >
-            <Text style={styles.primaryActionText}>Open camera settings</Text>
+            <Ionicons name="camera" size={20} color="#FFFFFF" style={{ marginRight: 8 }} />
+            <Text style={styles.primaryActionText}>Grant camera access</Text>
           </TouchableOpacity>
 
           <TouchableOpacity
@@ -169,12 +180,9 @@ export const BarcodeScannerScreen: React.FC = () => {
   }
 
   // -------------------------------------------------------------
-  // Screen 6.2 (Page 10): Camera Unavailable State (Web/Simulator)
+  // Screen 6.2 (Page 10): Camera Unavailable State (Web Simulator)
   // -------------------------------------------------------------
-  const isCameraUnavailable =
-    Platform.OS === "web" || scannerState === "UNAVAILABLE" || (!permission?.granted && permission?.canAskAgain === false);
-
-  if (isCameraUnavailable && Platform.OS === "web") {
+  if (Platform.OS === "web") {
     return (
       <View style={[styles.container, styles.errorContainer, { paddingTop: topInset + 20 }]}>
         <StatusBar style="light" />
@@ -193,7 +201,7 @@ export const BarcodeScannerScreen: React.FC = () => {
           </View>
           <Text style={styles.stateTitle}>Camera unavailable</Text>
           <Text style={styles.stateDescription}>
-            SafeBite can't access a camera in web simulator mode. You can enter the barcode manually or select a seeded test item.
+            SafeBite can't access a camera in web simulator mode. Please use manual barcode entry or test on a mobile device.
           </Text>
 
           <TouchableOpacity
@@ -204,26 +212,6 @@ export const BarcodeScannerScreen: React.FC = () => {
             <Ionicons name="barcode-outline" size={20} color="#FFFFFF" style={{ marginRight: 8 }} />
             <Text style={styles.primaryActionText}>Enter barcode manually</Text>
           </TouchableOpacity>
-
-          {/* Quick Seeded Test List for Developer / Web Testing */}
-          <View style={styles.quickTestSection}>
-            <Text style={styles.quickTestTitle}>Quick Seeded Test Barcodes:</Text>
-            {SEEDED_TEST_BARCODES.map((item) => (
-              <TouchableOpacity
-                key={item.barcode}
-                style={styles.quickTestItem}
-                onPress={() => handleBarcodeLookup(item.barcode)}
-                activeOpacity={0.8}
-              >
-                <View style={styles.quickTestBadge}>
-                  <Text style={styles.quickTestBarcode}>{item.barcode}</Text>
-                </View>
-                <Text style={styles.quickTestLabel} numberOfLines={1}>
-                  {item.label}
-                </Text>
-              </TouchableOpacity>
-            ))}
-          </View>
         </View>
 
         {renderManualEntryModal()}
@@ -239,24 +227,20 @@ export const BarcodeScannerScreen: React.FC = () => {
     <View style={styles.container}>
       <StatusBar style="light" />
 
-      {/* Live Camera Feed */}
-      {Platform.OS !== "web" ? (
-        <CameraView
-          style={StyleSheet.absoluteFill}
-          facing="back"
-          enableTorch={torchEnabled}
-          barcodeScannerSettings={{
-            barcodeTypes: ["ean13", "ean8", "upc_a", "upc_e", "code128", "qr"],
-          }}
-          onBarcodeScanned={
-            scannerState === "SCANNING"
-              ? ({ data }) => handleBarcodeLookup(data)
-              : undefined
-          }
-        />
-      ) : (
-        <View style={[StyleSheet.absoluteFill, { backgroundColor: "#0B120D" }]} />
-      )}
+      {/* Live Camera View */}
+      <CameraView
+        style={StyleSheet.absoluteFill}
+        facing="back"
+        enableTorch={torchEnabled}
+        barcodeScannerSettings={{
+          barcodeTypes: ["ean13", "ean8", "upc_a", "upc_e", "code128", "code39", "qr"],
+        }}
+        onBarcodeScanned={
+          scannerState === "SCANNING"
+            ? ({ data }) => handleBarcodeLookup(data)
+            : undefined
+        }
+      />
 
       {/* Dark Viewfinder Mask Overlay */}
       <View style={styles.overlayContainer}>
@@ -373,7 +357,7 @@ export const BarcodeScannerScreen: React.FC = () => {
     const analysis = foundProduct?.latestAnalysis;
     const grade = analysis?.grade || "N/A";
     const statusText = analysis?.statusText || "Pending Review";
-    
+
     let gradeBadgeBg = "#EDF4EE";
     let gradeBadgeText: string = COLORS.primary;
     if (statusText === "Below Limit") {
@@ -490,7 +474,7 @@ export const BarcodeScannerScreen: React.FC = () => {
   }
 
   /**
-   * Render Manual Barcode Entry Modal
+   * Render Clean Manual Barcode Entry Modal (Without Seed Lists)
    */
   function renderManualEntryModal() {
     return (
@@ -542,27 +526,6 @@ export const BarcodeScannerScreen: React.FC = () => {
             >
               <Text style={styles.modalSubmitButtonText}>Lookup Barcode</Text>
             </TouchableOpacity>
-
-            {/* Quick Test Seed Barcodes */}
-            <Text style={styles.modalSectionLabel}>Or pick a test item from seeded database:</Text>
-            <ScrollView style={{ maxHeight: 150 }}>
-              {SEEDED_TEST_BARCODES.map((item) => (
-                <TouchableOpacity
-                  key={item.barcode}
-                  style={styles.modalQuickItem}
-                  onPress={() => {
-                    setManualModalVisible(false);
-                    handleBarcodeLookup(item.barcode);
-                  }}
-                  activeOpacity={0.7}
-                >
-                  <Text style={styles.modalQuickBarcode}>{item.barcode}</Text>
-                  <Text style={styles.modalQuickName} numberOfLines={1}>
-                    {item.label}
-                  </Text>
-                </TouchableOpacity>
-              ))}
-            </ScrollView>
           </View>
         </View>
       </Modal>
@@ -647,45 +610,6 @@ const styles = StyleSheet.create({
     fontFamily: TYPOGRAPHY.fontFamily.primaryMedium,
     fontSize: 14,
     color: COLORS.primary,
-  },
-  quickTestSection: {
-    width: "100%",
-    marginTop: 20,
-    borderTopWidth: 1,
-    borderTopColor: "#E2E8F0",
-    paddingTop: 16,
-  },
-  quickTestTitle: {
-    fontFamily: TYPOGRAPHY.fontFamily.primarySemiBold,
-    fontSize: 12,
-    color: "#475569",
-    marginBottom: 8,
-    textTransform: "uppercase",
-  },
-  quickTestItem: {
-    flexDirection: "row",
-    alignItems: "center",
-    paddingVertical: 8,
-    borderBottomWidth: 1,
-    borderBottomColor: "#F1F5F9",
-  },
-  quickTestBadge: {
-    backgroundColor: "#F1F5F9",
-    borderRadius: 6,
-    paddingHorizontal: 6,
-    paddingVertical: 2,
-    marginRight: 8,
-  },
-  quickTestBarcode: {
-    fontFamily: TYPOGRAPHY.fontFamily.scientificMedium,
-    fontSize: 11,
-    color: "#0F172A",
-  },
-  quickTestLabel: {
-    fontFamily: TYPOGRAPHY.fontFamily.primary,
-    fontSize: 12,
-    color: "#334155",
-    flex: 1,
   },
   overlayContainer: {
     ...StyleSheet.absoluteFill,
@@ -1001,36 +925,6 @@ const styles = StyleSheet.create({
     fontFamily: TYPOGRAPHY.fontFamily.primarySemiBold,
     fontSize: 14,
     color: "#FFFFFF",
-  },
-  modalSectionLabel: {
-    fontFamily: TYPOGRAPHY.fontFamily.primaryMedium,
-    fontSize: 11,
-    color: "#64748B",
-    textTransform: "uppercase",
-    marginBottom: 8,
-  },
-  modalQuickItem: {
-    flexDirection: "row",
-    alignItems: "center",
-    paddingVertical: 8,
-    borderBottomWidth: 1,
-    borderBottomColor: "#F1F5F9",
-  },
-  modalQuickBarcode: {
-    fontFamily: TYPOGRAPHY.fontFamily.scientificMedium,
-    fontSize: 11,
-    color: COLORS.primary,
-    backgroundColor: "#EDF4EE",
-    paddingHorizontal: 6,
-    paddingVertical: 2,
-    borderRadius: 4,
-    marginRight: 8,
-  },
-  modalQuickName: {
-    fontFamily: TYPOGRAPHY.fontFamily.primary,
-    fontSize: 12,
-    color: "#334155",
-    flex: 1,
   },
 });
 

@@ -7,21 +7,33 @@
     "icon": "./assets/SafeBite-Logo.png",
     "userInterfaceStyle": "light",
     "ios": {
-      "supportsTablet": true
+      "supportsTablet": true,
+      "infoPlist": {
+        "NSCameraUsageDescription": "Allow SafeBite to access your camera to scan food product barcodes."
+      }
     },
     "android": {
       "adaptiveIcon": {
         "backgroundColor": "#F7F9F6",
         "foregroundImage": "./assets/SafeBite-Logo.png"
       },
-      "predictiveBackGestureEnabled": false
+      "predictiveBackGestureEnabled": false,
+      "permissions": [
+        "android.permission.CAMERA"
+      ]
     },
     "web": {
       "favicon": "./assets/SafeBite-Logo.png"
     },
     "plugins": [
       "expo-secure-store",
-      "expo-font"
+      "expo-font",
+      [
+        "expo-camera",
+        {
+          "cameraPermission": "Allow SafeBite to access your camera to scan food product barcodes."
+        }
+      ]
     ]
   }
 }
