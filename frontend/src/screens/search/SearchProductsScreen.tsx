@@ -210,6 +210,22 @@ export const SearchProductsScreen: React.FC = () => {
   );
 
   /**
+   * Automatically perform search when navigated with initialQuery or categoryId (e.g. from Home or deep-links)
+   */
+  useEffect(() => {
+    const initQuery = route.params?.initialQuery?.trim() || "";
+    const initCategory = route.params?.categoryId || null;
+
+    if (initQuery || initCategory) {
+      setSearchQuery(initQuery);
+      if (initCategory) {
+        setActiveCategory(initCategory);
+      }
+      performSearch(initQuery, initCategory, activeGrade);
+    }
+  }, [route.params?.initialQuery, route.params?.categoryId, performSearch]);
+
+  /**
    * Handle text input change with 350ms debounce
    */
   const handleQueryChange = (text: string) => {

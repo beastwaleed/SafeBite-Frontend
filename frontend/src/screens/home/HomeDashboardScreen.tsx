@@ -1,4 +1,4 @@
-import React, { useState } from "react";
+import React, { useState, useCallback } from "react";
 import {
   StyleSheet,
   View,
@@ -8,14 +8,17 @@ import {
   TextInput,
   Platform,
   StatusBar,
+  Image,
 } from "react-native";
 import { Ionicons } from "@expo/vector-icons";
 import { useSafeAreaInsets } from "react-native-safe-area-context";
-import { CompositeNavigationProp } from "@react-navigation/native";
+import { CompositeNavigationProp, useFocusEffect } from "@react-navigation/native";
 import { BottomTabNavigationProp } from "@react-navigation/bottom-tabs";
 import { NativeStackNavigationProp } from "@react-navigation/native-stack";
 import { AppTabParamList, AppStackParamList } from "../../types/navigation.types";
 import { COLORS, TYPOGRAPHY, SPACING, RADIUS, SHADOWS } from "../../constants/theme";
+import recentViewStorage, { RecentlyViewedProduct } from "../../storage/recentViewStorage";
+import userService from "../../api/user.service";
 
 interface HomeDashboardScreenProps {
   navigation: CompositeNavigationProp<
@@ -24,46 +27,60 @@ interface HomeDashboardScreenProps {
   >;
 }
 
-interface SampleProduct {
-  id: string;
-  name: string;
-  category: string;
-  bgColor: string;
-  iconColor: string;
-  labelColor: string;
-}
-
-const RECENT_PRODUCTS: SampleProduct[] = [
-  {
-    id: "1",
-    name: "Oat cereal",
-    category: "Breakfast foods",
-    bgColor: "#F2E5BC",
-    iconColor: "#7D651E",
-    labelColor: "#8F772E",
-  },
-  {
-    id: "2",
-    name: "Tomato soup",
-    category: "Canned foods",
-    bgColor: "#F3D5CA",
-    iconColor: "#8F4B38",
-    labelColor: "#9E5B49",
-  },
-  {
-    id: "3",
-    name: "Trail mix",
-    category: "Snacks",
-    bgColor: "#DCEBDD",
-    iconColor: "#35653E",
-    labelColor: "#4B7B54",
-  },
-];
-
 export const HomeDashboardScreen: React.FC<HomeDashboardScreenProps> = ({ navigation }) => {
   const insets = useSafeAreaInsets();
   const [searchQuery, setSearchQuery] = useState("");
   const [isOffline] = useState(false); // Can be toggled or connected to NetInfo
+  const [recentProducts, setRecentProducts] = useState<RecentlyViewedProduct[]>([]);
+
+  const loadRecentlyViewed = useCallback(async () => {
+    try {
+      const local = await recentViewStorage.getRecentlyViewed();
+      if (local && local.length > 0) {
+        setRecentProducts(local);
+        return;
+      }
+
+      // Fallback: check history from backend
+      try {
+        const history = await userService.getHistory();
+        if (history.scanHistory && history.scanHistory.length > 0) {
+          const mapped: RecentlyViewedProduct[] = history.scanHistory
+            .map((item: any) => {
+              const p = item.product;
+              if (!p) return null;
+              return {
+                id: p.id,
+                name: p.name,
+                brand: p.brand || null,
+                categoryName: p.category?.name || "General Food",
+                imageUrl: p.imageUrl || null,
+                grade: p.latestAnalysis?.grade || null,
+                viewedAt: item.scannedAt || new Date().toISOString(),
+              };
+            })
+            .filter(Boolean) as RecentlyViewedProduct[];
+
+          if (mapped.length > 0) {
+            setRecentProducts(mapped.slice(0, 8));
+            return;
+          }
+        }
+      } catch {
+        // Non-blocking
+      }
+
+      setRecentProducts([]);
+    } catch {
+      setRecentProducts([]);
+    }
+  }, []);
+
+  useFocusEffect(
+    useCallback(() => {
+      loadRecentlyViewed();
+    }, [loadRecentlyViewed])
+  );
 
   // Robust top inset calculation to prevent clipping on Android status bars and iOS notches
   const topInset = Math.max(
@@ -183,56 +200,78 @@ export const HomeDashboardScreen: React.FC<HomeDashboardScreenProps> = ({ naviga
             </View>
             <TouchableOpacity
               activeOpacity={0.7}
-              onPress={() => navigation.navigate("Search")}
+              onPress={() => navigation.navigate("Search", { initialQuery: "" })}
             >
-              <Text style={styles.viewAllLink}>View all</Text>
+              <Text style={styles.viewAllLink}>Browse all</Text>
             </TouchableOpacity>
           </View>
 
-          <ScrollView
-            horizontal
-            showsHorizontalScrollIndicator={false}
-            contentContainerStyle={styles.carouselContainer}
-          >
-            {RECENT_PRODUCTS.map((item) => (
-              <TouchableOpacity
-                key={item.id}
-                activeOpacity={0.88}
-                style={styles.productCard}
-                onPress={() => navigation.navigate("Search", { initialQuery: item.name })}
-              >
-                {/* Upper Color Box Container */}
-                <View
-                  style={[
-                    styles.productImageContainer,
-                    { backgroundColor: item.bgColor },
-                  ]}
+          {recentProducts.length === 0 ? (
+            <View style={styles.emptyRecentCard}>
+              <View style={styles.emptyRecentIconWrap}>
+                <Ionicons name="time-outline" size={24} color="#085F2D" />
+              </View>
+              <View style={styles.emptyRecentTextWrap}>
+                <Text style={styles.emptyRecentTitle}>No products viewed yet</Text>
+                <Text style={styles.emptyRecentSubtitle}>
+                  Products you scan or explore will appear here for fast access.
+                </Text>
+              </View>
+            </View>
+          ) : (
+            <ScrollView
+              horizontal
+              showsHorizontalScrollIndicator={false}
+              contentContainerStyle={styles.carouselContainer}
+            >
+              {recentProducts.map((item) => (
+                <TouchableOpacity
+                  key={item.id}
+                  activeOpacity={0.88}
+                  style={styles.productCard}
+                  onPress={() => navigation.navigate("ProductDetail", { productId: item.id })}
                 >
-                  <Ionicons
-                    name="cube-outline"
-                    size={32}
-                    color={item.iconColor}
-                  />
-                  <Text
-                    style={[
-                      styles.imagePlaceholderText,
-                      { color: item.labelColor },
-                    ]}
-                  >
-                    Image placeholder
-                  </Text>
-                </View>
+                  {/* Upper Image / Icon Container */}
+                  <View style={styles.productImageContainer}>
+                    {item.imageUrl ? (
+                      <Image
+                        source={{ uri: item.imageUrl }}
+                        style={styles.productThumb}
+                        resizeMode="cover"
+                      />
+                    ) : (
+                      <Ionicons
+                        name="cube-outline"
+                        size={32}
+                        color="#085F2D"
+                      />
+                    )}
+                    {item.grade && (
+                      <View
+                        style={[
+                          styles.gradeBadgeChip,
+                          item.grade === "A" && { backgroundColor: "#059669" },
+                          item.grade === "B" && { backgroundColor: "#176B4D" },
+                          item.grade === "C" && { backgroundColor: "#D97706" },
+                          item.grade === "D" && { backgroundColor: "#DC2626" },
+                        ]}
+                      >
+                        <Text style={styles.gradeBadgeText}>Grade {item.grade}</Text>
+                      </View>
+                    )}
+                  </View>
 
-                {/* Text section */}
-                <Text style={styles.productName} numberOfLines={1}>
-                  {item.name}
-                </Text>
-                <Text style={styles.productCategory} numberOfLines={1}>
-                  {item.category}
-                </Text>
-              </TouchableOpacity>
-            ))}
-          </ScrollView>
+                  {/* Text section */}
+                  <Text style={styles.productName} numberOfLines={1}>
+                    {item.name}
+                  </Text>
+                  <Text style={styles.productCategory} numberOfLines={1}>
+                    {item.brand || item.categoryName}
+                  </Text>
+                </TouchableOpacity>
+              ))}
+            </ScrollView>
+          )}
         </View>
 
         {/* Bottom Action Card 1: Ask SafeBite (Solid Forest Green) */}
@@ -451,14 +490,65 @@ const styles = StyleSheet.create({
   productImageContainer: {
     height: 105,
     borderRadius: 12,
+    backgroundColor: "#EFF6F1",
     justifyContent: "center",
     alignItems: "center",
     marginBottom: 8,
+    overflow: "hidden",
+    position: "relative",
   },
-  imagePlaceholderText: {
-    fontFamily: TYPOGRAPHY.fontFamily.primary,
+  productThumb: {
+    width: "100%",
+    height: "100%",
+    borderRadius: 12,
+  },
+  gradeBadgeChip: {
+    position: "absolute",
+    top: 6,
+    right: 6,
+    backgroundColor: COLORS.primary,
+    paddingHorizontal: 6,
+    paddingVertical: 2,
+    borderRadius: 6,
+  },
+  gradeBadgeText: {
+    fontFamily: TYPOGRAPHY.fontFamily.scientificSemiBold,
     fontSize: 9,
+    color: "#FFFFFF",
+  },
+  emptyRecentCard: {
+    backgroundColor: "#FFFFFF",
+    borderRadius: 14,
+    padding: 16,
+    flexDirection: "row",
+    alignItems: "center",
+    borderWidth: 1,
+    borderColor: "#E8EFE9",
     marginTop: 4,
+  },
+  emptyRecentIconWrap: {
+    width: 44,
+    height: 44,
+    borderRadius: 22,
+    backgroundColor: "#EFF6F1",
+    alignItems: "center",
+    justifyContent: "center",
+    marginRight: 12,
+  },
+  emptyRecentTextWrap: {
+    flex: 1,
+  },
+  emptyRecentTitle: {
+    fontFamily: TYPOGRAPHY.fontFamily.primarySemiBold,
+    fontSize: 13,
+    color: "#085F2D",
+  },
+  emptyRecentSubtitle: {
+    fontFamily: TYPOGRAPHY.fontFamily.primary,
+    fontSize: 11,
+    color: "#5A685D",
+    marginTop: 2,
+    lineHeight: 15,
   },
   productName: {
     fontFamily: TYPOGRAPHY.fontFamily.primaryBold,

@@ -19,6 +19,7 @@ import { AppStackParamList } from "../../types/navigation.types";
 import { COLORS, TYPOGRAPHY, SPACING, RADIUS, SHADOWS } from "../../constants/theme";
 import productsService from "../../api/products.service";
 import userService from "../../api/user.service";
+import recentViewStorage from "../../storage/recentViewStorage";
 import { ProductDetail, SafetyReportData } from "../../types/api.types";
 
 type ProductDetailNavProp = NativeStackNavigationProp<AppStackParamList, "ProductDetail">;
@@ -35,6 +36,7 @@ export const ProductDetailScreen: React.FC = () => {
   const [isLoading, setIsLoading] = useState<boolean>(true);
   const [isError, setIsError] = useState<boolean>(false);
   const [isSaved, setIsSaved] = useState<boolean>(false);
+  const [isWatchlisted, setIsWatchlisted] = useState<boolean>(false);
   const [isCacheExpired, setIsCacheExpired] = useState<boolean>(false);
 
   // Shimmer pulse animation for loading skeleton (Screen 8.5)
@@ -82,6 +84,17 @@ export const ProductDetailScreen: React.FC = () => {
       const prod = await productsService.getProductById(productId);
       setProduct(prod);
 
+      // Record to local persistent recently viewed storage
+      recentViewStorage.recordRecentlyViewed({
+        id: prod.id,
+        name: prod.name,
+        brand: prod.brand || null,
+        categoryName: prod.category?.name || "General Food",
+        imageUrl: prod.imageUrl || null,
+        grade: prod.latestAnalysis?.grade || null,
+        viewedAt: new Date().toISOString(),
+      });
+
       // 2. Fetch Safety Report if available
       try {
         const report = await productsService.getSafetyReport(productId);
@@ -91,13 +104,20 @@ export const ProductDetailScreen: React.FC = () => {
         setSafetyReport(null);
       }
 
-      // 3. Check if saved in favorites
+      // 3. Check if saved in favorites & watchlist
       try {
-        const favs = await userService.getFavorites();
-        const found = (favs || []).some(
+        const [favs, watch] = await Promise.all([
+          userService.getFavorites().catch(() => []),
+          userService.getWatchlist().catch(() => []),
+        ]);
+        const isFav = (favs || []).some(
           (f: any) => f.productId === productId || f.product?.id === productId
         );
-        setIsSaved(found);
+        const isWatch = (watch || []).some(
+          (w: any) => w.productId === productId || w.product?.id === productId
+        );
+        setIsSaved(isFav);
+        setIsWatchlisted(isWatch);
       } catch {
         // Non-blocking
       }
@@ -109,7 +129,7 @@ export const ProductDetailScreen: React.FC = () => {
   };
 
   /**
-   * Toggle Saved / Favorite
+   * Toggle Saved / Favorite (FR-13-01 / FR-13-05)
    */
   const handleToggleSave = async () => {
     const nextState = !isSaved;
@@ -123,7 +143,29 @@ export const ProductDetailScreen: React.FC = () => {
     } catch {
       // Revert if request fails
       setIsSaved(!nextState);
-      Alert.alert("Notice", "Unable to update saved status right now.");
+      Alert.alert("Notice", "Unable to update saved favorites right now.");
+    }
+  };
+
+  /**
+   * Toggle Watchlist (FR-13-02 / FR-13-06)
+   */
+  const handleToggleWatchlist = async () => {
+    const nextState = !isWatchlisted;
+    setIsWatchlisted(nextState);
+    try {
+      if (nextState) {
+        await userService.addToWatchlist(productId);
+        Alert.alert(
+          "Added to Watchlist",
+          "SafeBite will track research and regulatory safety grade changes for this product."
+        );
+      } else {
+        await userService.removeFromWatchlist(productId);
+      }
+    } catch {
+      setIsWatchlisted(!nextState);
+      Alert.alert("Notice", "Unable to update watchlist right now.");
     }
   };
 
@@ -309,18 +351,33 @@ export const ProductDetailScreen: React.FC = () => {
 
         <Text style={styles.headerTitle}>Product details</Text>
 
-        <TouchableOpacity
-          style={styles.saveHeaderButton}
-          onPress={handleToggleSave}
-          hitSlop={{ top: 10, bottom: 10, left: 10, right: 10 }}
-          activeOpacity={0.7}
-        >
-          <Ionicons
-            name={isSaved ? "bookmark" : "bookmark-outline"}
-            size={22}
-            color={isSaved ? COLORS.primary : "#5A685D"}
-          />
-        </TouchableOpacity>
+        <View style={styles.headerRightActions}>
+          <TouchableOpacity
+            style={styles.headerIconButton}
+            onPress={handleToggleWatchlist}
+            hitSlop={{ top: 10, bottom: 10, left: 10, right: 10 }}
+            activeOpacity={0.7}
+          >
+            <Ionicons
+              name={isWatchlisted ? "eye" : "eye-outline"}
+              size={22}
+              color={isWatchlisted ? "#D97706" : "#5A685D"}
+            />
+          </TouchableOpacity>
+
+          <TouchableOpacity
+            style={styles.headerIconButton}
+            onPress={handleToggleSave}
+            hitSlop={{ top: 10, bottom: 10, left: 10, right: 10 }}
+            activeOpacity={0.7}
+          >
+            <Ionicons
+              name={isSaved ? "bookmark" : "bookmark-outline"}
+              size={22}
+              color={isSaved ? COLORS.primary : "#5A685D"}
+            />
+          </TouchableOpacity>
+        </View>
       </View>
 
       <ScrollView
@@ -532,8 +589,8 @@ export const ProductDetailScreen: React.FC = () => {
           <Text style={styles.primaryActionText}>View full analysis</Text>
         </TouchableOpacity>
 
-        {/* Action Buttons Row: Compare, Ask AI, Save (Page 22) */}
-        <View style={styles.threeButtonActionRow}>
+        {/* Action Buttons Row: Compare, Ask AI, Save, Watchlist (Page 22) */}
+        <View style={styles.fourButtonActionRow}>
           {/* Compare product */}
           <TouchableOpacity
             style={styles.actionIconButton}
@@ -545,7 +602,7 @@ export const ProductDetailScreen: React.FC = () => {
             activeOpacity={0.8}
           >
             <Ionicons name="swap-horizontal-outline" size={20} color="#085F2D" style={{ marginBottom: 4 }} />
-            <Text style={styles.actionIconText}>Compare product</Text>
+            <Text style={styles.actionIconText}>Compare</Text>
           </TouchableOpacity>
 
           {/* Ask AI */}
@@ -563,7 +620,7 @@ export const ProductDetailScreen: React.FC = () => {
             <Text style={styles.actionIconText}>Ask AI</Text>
           </TouchableOpacity>
 
-          {/* Save */}
+          {/* Save / Favorite */}
           <TouchableOpacity
             style={styles.actionIconButton}
             onPress={handleToggleSave}
@@ -575,7 +632,26 @@ export const ProductDetailScreen: React.FC = () => {
               color={isSaved ? COLORS.primary : "#085F2D"}
               style={{ marginBottom: 4 }}
             />
-            <Text style={styles.actionIconText}>{isSaved ? "Saved" : "Save"}</Text>
+            <Text style={[styles.actionIconText, isSaved && { color: COLORS.primary }]}>
+              {isSaved ? "Saved" : "Save"}
+            </Text>
+          </TouchableOpacity>
+
+          {/* Watchlist */}
+          <TouchableOpacity
+            style={styles.actionIconButton}
+            onPress={handleToggleWatchlist}
+            activeOpacity={0.8}
+          >
+            <Ionicons
+              name={isWatchlisted ? "eye" : "eye-outline"}
+              size={20}
+              color={isWatchlisted ? "#D97706" : "#085F2D"}
+              style={{ marginBottom: 4 }}
+            />
+            <Text style={[styles.actionIconText, isWatchlisted && { color: "#D97706" }]}>
+              {isWatchlisted ? "Watching" : "Watch"}
+            </Text>
           </TouchableOpacity>
         </View>
 
@@ -628,6 +704,19 @@ const styles = StyleSheet.create({
     fontFamily: TYPOGRAPHY.fontFamily.primaryBold,
     fontSize: 18,
     color: "#085F2D",
+  },
+  headerRightActions: {
+    flexDirection: "row",
+    alignItems: "center",
+    gap: 8,
+  },
+  headerIconButton: {
+    width: 40,
+    height: 40,
+    borderRadius: 20,
+    backgroundColor: "#F0F5F1",
+    alignItems: "center",
+    justifyContent: "center",
   },
   saveHeaderButton: {
     width: 40,
@@ -908,6 +997,12 @@ const styles = StyleSheet.create({
     fontFamily: TYPOGRAPHY.fontFamily.primarySemiBold,
     fontSize: 15,
     color: "#FFFFFF",
+  },
+  fourButtonActionRow: {
+    flexDirection: "row",
+    justifyContent: "space-between",
+    marginBottom: 12,
+    gap: 8,
   },
   threeButtonActionRow: {
     flexDirection: "row",

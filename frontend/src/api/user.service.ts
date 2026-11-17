@@ -78,15 +78,15 @@ export const userService = {
 
   /**
    * Add a product to favorites.
-   * Backend Endpoint: POST /api/user/favorites
+   * Backend Endpoint: POST /api/user/favorites/:productId
    */
   async addFavorite(productId: string): Promise<void> {
-    await apiClient.post(ENDPOINTS.USER.FAVORITES, { productId });
+    await apiClient.post(ENDPOINTS.USER.FAVORITE_ITEM(productId));
   },
 
   /**
    * Remove a product from favorites.
-   * Backend Endpoint: DELETE /api/user/favorites/{productId}
+   * Backend Endpoint: DELETE /api/user/favorites/:productId
    */
   async removeFavorite(productId: string): Promise<void> {
     await apiClient.delete(ENDPOINTS.USER.FAVORITE_ITEM(productId));
@@ -101,6 +101,22 @@ export const userService = {
       ENDPOINTS.USER.WATCHLIST
     );
     return response.data.data || [];
+  },
+
+  /**
+   * Add a product to watchlist with safety grade snapshot.
+   * Backend Endpoint: POST /api/user/watchlist/:productId
+   */
+  async addToWatchlist(productId: string): Promise<void> {
+    await apiClient.post(ENDPOINTS.USER.WATCHLIST_ITEM(productId));
+  },
+
+  /**
+   * Remove a product from watchlist.
+   * Backend Endpoint: DELETE /api/user/watchlist/:productId
+   */
+  async removeFromWatchlist(productId: string): Promise<void> {
+    await apiClient.delete(ENDPOINTS.USER.WATCHLIST_ITEM(productId));
   },
 
   /**

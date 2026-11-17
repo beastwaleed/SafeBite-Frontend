@@ -8,8 +8,11 @@ import {
   TouchableOpacity,
   RefreshControl,
   ActivityIndicator,
+  Image,
+  Alert,
 } from "react-native";
 import { Ionicons } from "@expo/vector-icons";
+import { useFocusEffect } from "@react-navigation/native";
 import { BottomTabNavigationProp } from "@react-navigation/bottom-tabs";
 import { AppTabParamList } from "../../types/navigation.types";
 import { COLORS, TYPOGRAPHY, SPACING, RADIUS, SHADOWS } from "../../constants/theme";
@@ -36,11 +39,11 @@ export const SavedProductsScreen: React.FC<SavedProductsScreenProps> = ({ naviga
     setError(null);
     try {
       const [favs, watch] = await Promise.all([
-        userService.getFavorites(),
-        userService.getWatchlist(),
+        userService.getFavorites().catch(() => []),
+        userService.getWatchlist().catch(() => []),
       ]);
-      setFavorites(favs);
-      setWatchlist(watch);
+      setFavorites(favs || []);
+      setWatchlist(watch || []);
     } catch (err) {
       const parsed = parseApiError(err);
       setError(parsed.message);
@@ -50,13 +53,37 @@ export const SavedProductsScreen: React.FC<SavedProductsScreenProps> = ({ naviga
     }
   }, []);
 
-  useEffect(() => {
-    loadData();
-  }, [loadData]);
+  // Reload when tab gains focus
+  useFocusEffect(
+    useCallback(() => {
+      loadData();
+    }, [loadData])
+  );
 
   const onRefresh = () => {
     setRefreshing(true);
     loadData();
+  };
+
+  const handleRemoveItem = async (productId: string, e: any) => {
+    e.stopPropagation?.();
+    if (activeTab === "favorites") {
+      setFavorites((prev) => prev.filter((f) => (f.productId || f.product?.id || f.id) !== productId));
+      try {
+        await userService.removeFavorite(productId);
+      } catch {
+        Alert.alert("Notice", "Unable to remove favorite right now.");
+        loadData();
+      }
+    } else {
+      setWatchlist((prev) => prev.filter((w) => (w.productId || w.product?.id || w.id) !== productId));
+      try {
+        await userService.removeFromWatchlist(productId);
+      } catch {
+        Alert.alert("Notice", "Unable to remove product from watchlist right now.");
+        loadData();
+      }
+    }
   };
 
   const currentList = activeTab === "favorites" ? favorites : watchlist;
@@ -177,20 +204,92 @@ export const SavedProductsScreen: React.FC<SavedProductsScreenProps> = ({ naviga
         ) : (
           <View style={styles.listContainer}>
             {currentList.map((item, idx) => {
-              const pId = item.productId || (item as any).product?.id || item.id;
+              const prod = item.product || item;
+              const pId = item.productId || prod.id;
+              const name = prod.name || "Packaged Food";
+              const brand = prod.brand || "Unbranded";
+              const categoryName = prod.category?.name || "General Food";
+              const grade = item.currentGrade || prod.latestAnalysis?.grade;
+              const hasGradeChanged = item.hasGradeChanged;
+              const previousGrade = item.previousGrade;
+
               return (
                 <TouchableOpacity
-                  key={item.id || idx}
-                  activeOpacity={0.8}
+                  key={item.id || item.favoriteId || item.watchlistId || idx}
+                  activeOpacity={0.85}
                   onPress={() => {
                     if (pId) {
                       (navigation as any).navigate("ProductDetail", { productId: pId });
                     }
                   }}
+                  style={styles.cardWrapper}
                 >
-                  <SafeBiteCard style={styles.productCard}>
-                    <Text style={styles.productName}>{item.name || "Packaged Food Product"}</Text>
-                    <Text style={styles.productBrand}>{item.brand || "Category Sample"}</Text>
+                  <SafeBiteCard style={styles.richProductCard}>
+                    {/* Left: Thumbnail */}
+                    <View style={styles.thumbnailContainer}>
+                      {prod.imageUrl ? (
+                        <Image
+                          source={{ uri: prod.imageUrl }}
+                          style={styles.thumbnailImage}
+                          resizeMode="cover"
+                        />
+                      ) : (
+                        <Ionicons
+                          name="cube-outline"
+                          size={28}
+                          color="#085F2D"
+                        />
+                      )}
+                    </View>
+
+                    {/* Middle: Info */}
+                    <View style={styles.cardContent}>
+                      <Text style={styles.productName} numberOfLines={1}>
+                        {name}
+                      </Text>
+                      <Text style={styles.productMeta} numberOfLines={1}>
+                        {brand} • {categoryName}
+                      </Text>
+
+                      {hasGradeChanged && (
+                        <View style={styles.gradeAlertChip}>
+                          <Ionicons name="alert-circle" size={12} color="#DC2626" style={{ marginRight: 4 }} />
+                          <Text style={styles.gradeAlertText} numberOfLines={1}>
+                            Grade changed: {previousGrade || "None"} → {grade}
+                          </Text>
+                        </View>
+                      )}
+                    </View>
+
+                    {/* Right: Grade badge & Remove button */}
+                    <View style={styles.cardRightCol}>
+                      {grade && (
+                        <View
+                          style={[
+                            styles.gradeBadge,
+                            grade === "A" && { backgroundColor: "#059669" },
+                            grade === "B" && { backgroundColor: "#176B4D" },
+                            grade === "C" && { backgroundColor: "#D97706" },
+                            grade === "D" && { backgroundColor: "#DC2626" },
+                          ]}
+                        >
+                          <Text style={styles.gradeBadgeText}>Grade {grade}</Text>
+                        </View>
+                      )}
+
+                      <TouchableOpacity
+                        activeOpacity={0.7}
+                        hitSlop={{ top: 8, bottom: 8, left: 8, right: 8 }}
+                        onPress={(e) => handleRemoveItem(pId, e)}
+                        style={styles.removeButton}
+                      >
+                        <Ionicons
+                          name={activeTab === "favorites" ? "bookmark" : "eye"}
+                          size={18}
+                          color={activeTab === "favorites" ? COLORS.primary : "#D97706"}
+                        />
+                      </TouchableOpacity>
+                    </View>
                   </SafeBiteCard>
                 </TouchableOpacity>
               );
@@ -335,13 +434,84 @@ const styles = StyleSheet.create({
   listContainer: {
     width: "100%",
   },
-  productCard: {
+  cardWrapper: {
     marginBottom: SPACING.sm,
+  },
+  richProductCard: {
+    flexDirection: "row",
+    alignItems: "center",
+    padding: 12,
+  },
+  thumbnailContainer: {
+    width: 48,
+    height: 48,
+    borderRadius: 10,
+    backgroundColor: "#EFF6F1",
+    alignItems: "center",
+    justifyContent: "center",
+    overflow: "hidden",
+    marginRight: 12,
+  },
+  thumbnailImage: {
+    width: "100%",
+    height: "100%",
+  },
+  cardContent: {
+    flex: 1,
+    marginRight: 8,
   },
   productName: {
     fontFamily: TYPOGRAPHY.fontFamily.primaryBold,
-    fontSize: TYPOGRAPHY.fontSize.md,
+    fontSize: 14,
     color: COLORS.textPrimary,
+  },
+  productMeta: {
+    fontFamily: TYPOGRAPHY.fontFamily.primary,
+    fontSize: 12,
+    color: COLORS.textSecondary,
+    marginTop: 2,
+  },
+  gradeAlertChip: {
+    flexDirection: "row",
+    alignItems: "center",
+    backgroundColor: "#FEE2E2",
+    borderRadius: 6,
+    paddingHorizontal: 6,
+    paddingVertical: 2,
+    marginTop: 4,
+    alignSelf: "flex-start",
+  },
+  gradeAlertText: {
+    fontFamily: TYPOGRAPHY.fontFamily.primaryMedium,
+    fontSize: 10,
+    color: "#DC2626",
+  },
+  cardRightCol: {
+    alignItems: "flex-end",
+    justifyContent: "space-between",
+    gap: 8,
+  },
+  gradeBadge: {
+    backgroundColor: COLORS.primary,
+    paddingHorizontal: 7,
+    paddingVertical: 3,
+    borderRadius: 6,
+  },
+  gradeBadgeText: {
+    fontFamily: TYPOGRAPHY.fontFamily.scientificSemiBold,
+    fontSize: 10,
+    color: "#FFFFFF",
+  },
+  removeButton: {
+    width: 32,
+    height: 32,
+    borderRadius: 16,
+    backgroundColor: "#F0F5F1",
+    alignItems: "center",
+    justifyContent: "center",
+  },
+  productCard: {
+    marginBottom: SPACING.sm,
   },
   productBrand: {
     fontFamily: TYPOGRAPHY.fontFamily.primary,
