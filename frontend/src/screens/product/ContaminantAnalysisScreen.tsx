@@ -420,8 +420,8 @@ export const ContaminantAnalysisScreen: React.FC = () => {
           <TouchableOpacity
             style={styles.compareButtonSolid}
             onPress={() =>
-              navigation.navigate("Search", {
-                categoryId: product.category?.id,
+              navigation.navigate("Alternatives", {
+                productId,
               })
             }
             activeOpacity={0.88}

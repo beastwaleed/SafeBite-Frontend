@@ -24,6 +24,8 @@ export type AppStackParamList = {
   ContaminantAnalysis: { productId: string };
   ResultInterpretation: { productId: string };
   ResearchEvidence: { productId: string; categoryId?: string };
+  Alternatives: { productId: string };
+  ProductComparison: { productAId?: string; productBId?: string };
 };
 
 export type RootStackParamList = {

@@ -513,8 +513,8 @@ export const ProductDetailScreen: React.FC = () => {
           <TouchableOpacity
             style={styles.actionIconButton}
             onPress={() =>
-              navigation.navigate("Search", {
-                categoryId: product.category?.id,
+              navigation.navigate("Alternatives", {
+                productId,
               })
             }
             activeOpacity={0.8}
