@@ -103,6 +103,13 @@ export const ProductDetailScreen: React.FC = () => {
         viewedAt: new Date().toISOString(),
       });
 
+      // Record to backend history
+      try {
+        userService.recordScan(prod.id);
+      } catch {
+        // Non-blocking
+      }
+
       // 2. Fetch Safety Report if available
       try {
         const report = await productsService.getSafetyReport(productId);
@@ -131,12 +138,12 @@ export const ProductDetailScreen: React.FC = () => {
       }
 
       // 4. Compute Personalized Health Safety Assessment
-      let activeTags = user?.healthConsent ? user?.healthTags : [];
+      let activeTags = (user?.healthConsent || user?.consent) ? (user?.healthTags || user?.tags) : [];
       if (!activeTags || activeTags.length === 0) {
         try {
           const profile = await userService.getHealthProfile();
-          if (profile.consent && profile.tags) {
-            activeTags = profile.tags;
+          if (profile.consent || profile.healthConsent) {
+            activeTags = profile.healthTags || profile.tags || [];
           }
         } catch {
           // Non-blocking

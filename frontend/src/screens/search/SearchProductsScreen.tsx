@@ -16,12 +16,13 @@ import {
 import { StatusBar } from "expo-status-bar";
 import { useSafeAreaInsets } from "react-native-safe-area-context";
 import { Ionicons } from "@expo/vector-icons";
-import { useNavigation, useRoute, RouteProp } from "@react-navigation/native";
+import { useNavigation, useRoute, useFocusEffect, RouteProp } from "@react-navigation/native";
 import { NativeStackNavigationProp } from "@react-navigation/native-stack";
 import { AppStackParamList } from "../../types/navigation.types";
-import { COLORS, TYPOGRAPHY } from "../../constants/theme";
+import { COLORS, TYPOGRAPHY, SHADOWS } from "../../constants/theme";
 import productsService from "../../api/products.service";
 import userService from "../../api/user.service";
+import recentViewStorage, { RecentlyViewedProduct } from "../../storage/recentViewStorage";
 import { useAuth } from "../../context/AuthContext";
 import { assessProductHealthSafety } from "../../utils/healthSafetyEvaluator";
 import {
@@ -74,6 +75,7 @@ export const SearchProductsScreen: React.FC = () => {
   const [products, setProducts] = useState<ProductListItem[]>([]);
   const [categories, setCategories] = useState<CategorySummaryItem[]>([]);
   const [recentSearches, setRecentSearches] = useState<string[]>([]);
+  const [recentProducts, setRecentProducts] = useState<RecentlyViewedProduct[]>([]);
   const [totalCount, setTotalCount] = useState<number>(0);
 
   // Status flags
@@ -130,13 +132,9 @@ export const SearchProductsScreen: React.FC = () => {
   );
 
   /**
-   * Fetch categories and recent search history on mount
+   * Fetch categories and recent search history & products
    */
-  useEffect(() => {
-    loadInitialData();
-  }, []);
-
-  const loadInitialData = async () => {
+  const loadInitialData = useCallback(async () => {
     try {
       const cats = await productsService.getCategories();
       setCategories(cats);
@@ -146,16 +144,49 @@ export const SearchProductsScreen: React.FC = () => {
 
     try {
       const history = await userService.getHistory();
-      if (history.searchHistory && Array.isArray(history.searchHistory)) {
-        const queryList = history.searchHistory
-          .map((item: any) => (typeof item === "string" ? item : item.query))
-          .filter(Boolean);
-        setRecentSearches(queryList.slice(0, 8));
-      }
+      const rawSearches = history.searches || history.searchHistory || [];
+      const queryList = rawSearches
+        .map((item: any) => (typeof item === "string" ? item : item.query))
+        .filter(Boolean);
+      const uniqueSearches = Array.from(new Set(queryList.map((s: string) => s.trim()))).slice(0, 8);
+      setRecentSearches(uniqueSearches);
+
+      // Load recently viewed & searched products from local storage & backend
+      const localViewed = await recentViewStorage.getRecentlyViewed();
+      const rawScans = history.scans || history.scanHistory || [];
+      const backendProducts: RecentlyViewedProduct[] = rawScans
+        .map((item: any) => {
+          const p = item.product;
+          if (!p) return null;
+          return {
+            id: p.id,
+            name: p.name,
+            brand: p.brand || null,
+            categoryName: p.category?.name || "Packaged Food",
+            imageUrl: p.imageUrl || null,
+            grade: p.latestAnalysis?.grade || null,
+            viewedAt: item.scannedAt || new Date().toISOString(),
+          };
+        })
+        .filter(Boolean) as RecentlyViewedProduct[];
+
+      const combined: RecentlyViewedProduct[] = [...localViewed];
+      backendProducts.forEach((bp) => {
+        if (!combined.some((p) => p.id === bp.id)) {
+          combined.push(bp);
+        }
+      });
+      setRecentProducts(combined.slice(0, 8));
     } catch {
       // Fallback
     }
-  };
+  }, []);
+
+  useFocusEffect(
+    useCallback(() => {
+      loadInitialData();
+    }, [loadInitialData])
+  );
 
   /**
    * Perform live search with active query, category, and grade filters
@@ -325,6 +356,20 @@ export const SearchProductsScreen: React.FC = () => {
     setSuggestions([]);
 
     if (item.type === "product" && item.productId) {
+      recentViewStorage.recordRecentlyViewed({
+        id: item.productId,
+        name: item.title,
+        brand: item.subtitle?.split("•")[0]?.trim() || null,
+        categoryName: item.subtitle?.split("•")[1]?.trim() || "Packaged Food",
+        imageUrl: null,
+        grade: null,
+        viewedAt: new Date().toISOString(),
+      });
+      try {
+        userService.recordScan(item.productId);
+      } catch {
+        // Non-blocking
+      }
       navigation.navigate("ProductDetail", { productId: item.productId });
     } else if (item.type === "category" && item.categoryId) {
       setSearchQuery("");
@@ -352,11 +397,20 @@ export const SearchProductsScreen: React.FC = () => {
   };
 
   /**
-   * Clear all recent searches
+   * Clear all recent searches and products
    */
   const handleClearAllHistory = () => {
     setRecentSearches([]);
+    setRecentProducts([]);
+    recentViewStorage.clearRecentlyViewed();
     userService.clearHistory();
+  };
+
+  /**
+   * Open a recently viewed / searched product
+   */
+  const handleOpenRecentProduct = (item: RecentlyViewedProduct) => {
+    navigation.navigate("ProductDetail", { productId: item.id });
   };
 
   /**
@@ -723,48 +777,102 @@ export const SearchProductsScreen: React.FC = () => {
         keyboardShouldPersistTaps="always"
         contentContainerStyle={[styles.resultsContent, { paddingBottom: insets.bottom + 20 }]}
       >
-        <View style={styles.recentSearchesHeader}>
-          <Text style={styles.recentSearchesTitle}>Recent searches</Text>
-          {recentSearches.length > 0 && (
-            <TouchableOpacity onPress={handleClearAllHistory} activeOpacity={0.7}>
-              <Text style={styles.clearAllText}>Clear all</Text>
-            </TouchableOpacity>
-          )}
-        </View>
+        {/* 1. Recent Search Queries Section */}
+        {recentSearches.length > 0 && (
+          <View style={styles.recentSection}>
+            <View style={styles.recentSearchesHeader}>
+              <Text style={styles.recentSearchesTitle}>Recent searches</Text>
+              <TouchableOpacity onPress={handleClearAllHistory} activeOpacity={0.7}>
+                <Text style={styles.clearAllText}>Clear all</Text>
+              </TouchableOpacity>
+            </View>
 
-        {recentSearches.length > 0 ? (
-          <View style={styles.recentChipsContainer}>
-            {recentSearches.map((term) => (
-              <View key={term} style={styles.recentChipRow}>
-                <TouchableOpacity
-                  style={styles.recentChipTextContainer}
-                  onPress={() => {
-                    setSearchQuery(term);
-                    performSearch(term, activeCategory, activeGrade);
-                  }}
-                  activeOpacity={0.75}
-                >
-                  <Ionicons name="time-outline" size={16} color="#5A685D" style={{ marginRight: 8 }} />
-                  <Text style={styles.recentChipText}>{term}</Text>
-                </TouchableOpacity>
+            <View style={styles.recentChipsContainer}>
+              {recentSearches.map((term) => (
+                <View key={term} style={styles.recentChipRow}>
+                  <TouchableOpacity
+                    style={styles.recentChipTextContainer}
+                    onPress={() => {
+                      setSearchQuery(term);
+                      performSearch(term, activeCategory, activeGrade);
+                    }}
+                    activeOpacity={0.75}
+                  >
+                    <Ionicons name="time-outline" size={16} color="#5A685D" style={{ marginRight: 8 }} />
+                    <Text style={styles.recentChipText}>{term}</Text>
+                  </TouchableOpacity>
 
-                <TouchableOpacity
-                  onPress={() => handleRemoveRecentSearch(term)}
-                  hitSlop={{ top: 8, bottom: 8, left: 8, right: 8 }}
-                >
-                  <Ionicons name="close" size={16} color="#94A3B8" />
-                </TouchableOpacity>
-              </View>
-            ))}
+                  <TouchableOpacity
+                    onPress={() => handleRemoveRecentSearch(term)}
+                    hitSlop={{ top: 8, bottom: 8, left: 8, right: 8 }}
+                  >
+                    <Ionicons name="close" size={16} color="#94A3B8" />
+                  </TouchableOpacity>
+                </View>
+              ))}
+            </View>
           </View>
-        ) : (
+        )}
+
+        {/* 2. Recently Searched & Viewed Products Section */}
+        {recentProducts.length > 0 && (
+          <View style={[styles.recentSection, recentSearches.length > 0 && { marginTop: 24 }]}>
+            <View style={styles.recentSearchesHeader}>
+              <Text style={styles.recentSearchesTitle}>Recently searched & viewed products</Text>
+              {recentSearches.length === 0 && (
+                <TouchableOpacity onPress={handleClearAllHistory} activeOpacity={0.7}>
+                  <Text style={styles.clearAllText}>Clear all</Text>
+                </TouchableOpacity>
+              )}
+            </View>
+
+            <View style={styles.recentProductsList}>
+              {recentProducts.map((p) => {
+                const thumbBg = getThumbnailColor(p.categoryName || p.name);
+                return (
+                  <TouchableOpacity
+                    key={p.id}
+                    style={styles.recentProductCard}
+                    onPress={() => handleOpenRecentProduct(p)}
+                    activeOpacity={0.85}
+                  >
+                    <View style={[styles.recentProductThumb, { backgroundColor: thumbBg }]}>
+                      {p.imageUrl ? (
+                        <Image source={{ uri: p.imageUrl }} style={styles.recentProductImage} resizeMode="contain" />
+                      ) : (
+                        <Ionicons name="cube-outline" size={22} color="#5A685D" />
+                      )}
+                    </View>
+                    <View style={styles.recentProductInfo}>
+                      <Text style={styles.recentProductBrand} numberOfLines={1}>
+                        {p.brand ? `${p.brand} • ` : ""}{p.categoryName || "Packaged Food"}
+                      </Text>
+                      <Text style={styles.recentProductName} numberOfLines={1}>
+                        {p.name}
+                      </Text>
+                      {p.grade && (
+                        <View style={styles.recentProductGradeBadge}>
+                          <Text style={styles.recentProductGradeText}>Grade {p.grade}</Text>
+                        </View>
+                      )}
+                    </View>
+                    <Ionicons name="chevron-forward" size={18} color="#94A3B8" />
+                  </TouchableOpacity>
+                );
+              })}
+            </View>
+          </View>
+        )}
+
+        {/* 3. Empty State if neither recent queries nor recent products */}
+        {recentSearches.length === 0 && recentProducts.length === 0 && (
           <View style={styles.noRecentContainer}>
             <View style={styles.noRecentIconCircle}>
               <Ionicons name="time-outline" size={32} color="#5A685D" />
             </View>
             <Text style={styles.noRecentTitle}>No recent searches yet</Text>
             <Text style={styles.noRecentSubtitle}>
-              Your recent searches will appear here on this device.
+              Your recent searches and viewed products will appear here.
             </Text>
           </View>
         )}
@@ -809,6 +917,20 @@ export const SearchProductsScreen: React.FC = () => {
         key={item.id}
         style={styles.productCard}
         onPress={() => {
+          recentViewStorage.recordRecentlyViewed({
+            id: item.id,
+            name: item.name,
+            brand: item.brand || null,
+            categoryName: item.category?.name || "Packaged Food",
+            imageUrl: item.imageUrl || null,
+            grade: item.latestAnalysis?.grade || null,
+            viewedAt: new Date().toISOString(),
+          });
+          try {
+            userService.recordScan(item.id);
+          } catch {
+            // Non-blocking
+          }
           navigation.navigate("ProductDetail", { productId: item.id });
         }}
         activeOpacity={0.88}
@@ -1529,6 +1651,63 @@ const styles = StyleSheet.create({
     maxHeight: 320,
     zIndex: 100000,
     elevation: 100000,
+  },
+  recentSection: {
+    width: "100%",
+  },
+  recentProductsList: {
+    gap: 10,
+    marginTop: 8,
+  },
+  recentProductCard: {
+    flexDirection: "row",
+    alignItems: "center",
+    backgroundColor: "#FFFFFF",
+    borderRadius: 14,
+    padding: 12,
+    borderWidth: 1,
+    borderColor: "#E2E8F0",
+    ...SHADOWS.card,
+  },
+  recentProductThumb: {
+    width: 44,
+    height: 44,
+    borderRadius: 10,
+    alignItems: "center",
+    justifyContent: "center",
+    marginRight: 12,
+  },
+  recentProductImage: {
+    width: 36,
+    height: 36,
+  },
+  recentProductInfo: {
+    flex: 1,
+    marginRight: 8,
+  },
+  recentProductBrand: {
+    fontFamily: TYPOGRAPHY.fontFamily.primaryMedium,
+    fontSize: 11,
+    color: "#64748B",
+  },
+  recentProductName: {
+    fontFamily: TYPOGRAPHY.fontFamily.primarySemiBold,
+    fontSize: 13,
+    color: "#0F172A",
+    marginTop: 2,
+  },
+  recentProductGradeBadge: {
+    backgroundColor: "#EFF6F1",
+    alignSelf: "flex-start",
+    paddingHorizontal: 6,
+    paddingVertical: 1,
+    borderRadius: 4,
+    marginTop: 4,
+  },
+  recentProductGradeText: {
+    fontFamily: TYPOGRAPHY.fontFamily.primaryBold,
+    fontSize: 10,
+    color: COLORS.primary,
   },
 });
 

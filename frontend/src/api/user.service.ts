@@ -4,6 +4,7 @@ import {
   ApiResponse,
   HealthProfileResponse,
   HealthTag,
+  UserHistoryResponse,
 } from "../types/api.types";
 
 export const userService = {
@@ -12,13 +13,22 @@ export const userService = {
    * Backend Endpoint: GET /api/user/health-profile
    */
   async getHealthProfile(): Promise<HealthProfileResponse> {
-    const response = await apiClient.get<ApiResponse<HealthProfileResponse>>(
+    const response = await apiClient.get<ApiResponse<any>>(
       ENDPOINTS.USER.HEALTH_PROFILE
     );
     if (!response.data.data) {
       throw new Error("Unable to retrieve health profile.");
     }
-    return response.data.data;
+    const raw = response.data.data;
+    const consent = Boolean(raw.healthConsent ?? raw.consent ?? false);
+    const tags = (raw.healthTags ?? raw.tags ?? []) as HealthTag[];
+    return {
+      consent,
+      consentDate: raw.consentDate ?? null,
+      tags,
+      healthConsent: consent,
+      healthTags: tags,
+    };
   },
 
   /**
@@ -26,14 +36,23 @@ export const userService = {
    * Backend Endpoint: PUT /api/user/health-profile/consent
    */
   async setHealthConsent(consent: boolean): Promise<HealthProfileResponse> {
-    const response = await apiClient.put<ApiResponse<HealthProfileResponse>>(
+    const response = await apiClient.put<ApiResponse<any>>(
       ENDPOINTS.USER.HEALTH_CONSENT,
       { consent }
     );
     if (!response.data.data) {
       throw new Error(response.data.message || "Failed to update health consent.");
     }
-    return response.data.data;
+    const raw = response.data.data;
+    const c = Boolean(raw.healthConsent ?? raw.consent ?? consent);
+    const t = (raw.healthTags ?? raw.tags ?? []) as HealthTag[];
+    return {
+      consent: c,
+      consentDate: raw.consentDate ?? null,
+      tags: t,
+      healthConsent: c,
+      healthTags: t,
+    };
   },
 
   /**
@@ -41,14 +60,23 @@ export const userService = {
    * Backend Endpoint: PUT /api/user/health-profile/tags
    */
   async updateHealthTags(tags: HealthTag[]): Promise<HealthProfileResponse> {
-    const response = await apiClient.put<ApiResponse<HealthProfileResponse>>(
+    const response = await apiClient.put<ApiResponse<any>>(
       ENDPOINTS.USER.HEALTH_TAGS,
       { tags }
     );
     if (!response.data.data) {
       throw new Error(response.data.message || "Failed to update health tags.");
     }
-    return response.data.data;
+    const raw = response.data.data;
+    const c = Boolean(raw.healthConsent ?? raw.consent ?? true);
+    const t = (raw.healthTags ?? raw.tags ?? tags) as HealthTag[];
+    return {
+      consent: c,
+      consentDate: raw.consentDate ?? null,
+      tags: t,
+      healthConsent: c,
+      healthTags: t,
+    };
   },
 
   /**
@@ -123,11 +151,31 @@ export const userService = {
    * Fetch user scan and search history.
    * Backend Endpoint: GET /api/user/history
    */
-  async getHistory(): Promise<{ scanHistory: any[]; searchHistory: any[] }> {
+  async getHistory(): Promise<UserHistoryResponse> {
     const response = await apiClient.get<ApiResponse<any>>(
       ENDPOINTS.USER.HISTORY
     );
-    return response.data.data || { scanHistory: [], searchHistory: [] };
+    const data = response.data.data || {};
+    const scans = data.scans || data.scanHistory || [];
+    const searches = data.searches || data.searchHistory || [];
+    return {
+      scans,
+      searches,
+      scanHistory: scans,
+      searchHistory: searches,
+    };
+  },
+
+  /**
+   * Record product barcode scan / view in user history.
+   * Backend Endpoint: POST /api/user/history/scan
+   */
+  async recordScan(productId: string): Promise<void> {
+    try {
+      await apiClient.post(ENDPOINTS.USER.HISTORY_SCAN, { productId });
+    } catch {
+      // Non-blocking history logging
+    }
   },
 
   /**

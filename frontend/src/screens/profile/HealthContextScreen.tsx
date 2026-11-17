@@ -125,8 +125,10 @@ export const HealthContextScreen: React.FC<HealthContextScreenProps> = ({
     setError(null);
     try {
       const profile = await userService.getHealthProfile();
-      setHasConsent(Boolean(profile.consent));
-      setSelectedTags(profile.tags || []);
+      const consent = Boolean(profile.healthConsent ?? profile.consent ?? false);
+      const tags = (profile.healthTags ?? profile.tags ?? []) as HealthTag[];
+      setHasConsent(consent);
+      setSelectedTags(tags);
     } catch (err) {
       const parsed = parseApiError(err);
       setError(parsed.message);

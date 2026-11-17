@@ -139,7 +139,14 @@ export const authService = {
       throw new Error("Unable to retrieve user profile.");
     }
 
-    return response.data.data.user;
+    const user = response.data.data.user;
+    if (user.healthConsent !== undefined && user.consent === undefined) {
+      user.consent = user.healthConsent;
+    }
+    if (user.healthTags !== undefined && user.tags === undefined) {
+      user.tags = user.healthTags;
+    }
+    return user;
   },
 
   /**
@@ -161,7 +168,14 @@ export const authService = {
       throw new Error(response.data.message || "Failed to update profile.");
     }
 
-    return response.data.data.user;
+    const user = response.data.data.user;
+    if (user.healthConsent !== undefined && user.consent === undefined) {
+      user.consent = user.healthConsent;
+    }
+    if (user.healthTags !== undefined && user.tags === undefined) {
+      user.tags = user.healthTags;
+    }
+    return user;
   },
 
   /**

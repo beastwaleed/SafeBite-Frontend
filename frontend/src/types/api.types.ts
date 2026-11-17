@@ -36,6 +36,15 @@ export interface HealthProfileResponse {
   consent: boolean;
   consentDate: string | null;
   tags: HealthTag[];
+  healthConsent?: boolean;
+  healthTags?: HealthTag[];
+}
+
+export interface UserHistoryResponse {
+  scans: any[];
+  searches: any[];
+  scanHistory: any[];
+  searchHistory: any[];
 }
 
 export interface UserProfile {
@@ -48,6 +57,8 @@ export interface UserProfile {
   healthConsent: boolean;
   consentDate: string | null;
   healthTags: HealthTag[];
+  consent?: boolean;
+  tags?: HealthTag[];
   createdAt: string;
   updatedAt?: string;
 }
