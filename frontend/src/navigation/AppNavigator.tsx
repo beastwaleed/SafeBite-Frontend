@@ -5,7 +5,7 @@ import { Ionicons } from "@expo/vector-icons";
 import { AppTabParamList } from "../types/navigation.types";
 import { HomeDashboardScreen } from "../screens/home/HomeDashboardScreen";
 import { ProfileScreen } from "../screens/profile/ProfileScreen";
-import { ScanPlaceholderScreen } from "../screens/placeholders/ScanPlaceholderScreen";
+import { BarcodeScannerScreen } from "../screens/scan/BarcodeScannerScreen";
 import { AskAIPlaceholderScreen } from "../screens/placeholders/AskAIPlaceholderScreen";
 import { SavedProductsScreen } from "../screens/saved/SavedProductsScreen";
 import { COLORS, TYPOGRAPHY, DIMENSIONS } from "../constants/theme";
@@ -64,7 +64,7 @@ export const AppNavigator: React.FC = () => {
       />
       <Tab.Screen
         name="ScanTab"
-        component={ScanPlaceholderScreen}
+        component={BarcodeScannerScreen}
         options={{ tabBarLabel: "Scan" }}
       />
       <Tab.Screen
