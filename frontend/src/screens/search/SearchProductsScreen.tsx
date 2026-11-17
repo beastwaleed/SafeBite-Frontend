@@ -25,6 +25,10 @@ import userService from "../../api/user.service";
 import { useAuth } from "../../context/AuthContext";
 import { assessProductHealthSafety } from "../../utils/healthSafetyEvaluator";
 import {
+  SearchSuggestionsDropdown,
+  SearchSuggestionItem,
+} from "../../components/search/SearchSuggestionsDropdown";
+import {
   ProductListItem,
   CategorySummaryItem,
   ProductsQuery,
@@ -81,6 +85,12 @@ export const SearchProductsScreen: React.FC = () => {
   // Filter & Sort modals
   const [filterModalVisible, setFilterModalVisible] = useState(false);
   const [sortModalVisible, setSortModalVisible] = useState(false);
+
+  // Suggestions state
+  const [suggestions, setSuggestions] = useState<SearchSuggestionItem[]>([]);
+  const [isSuggestionsLoading, setIsSuggestionsLoading] = useState<boolean>(false);
+  const [isInputFocused, setIsInputFocused] = useState<boolean>(false);
+  const suggestionDebounceRef = useRef<ReturnType<typeof setTimeout> | null>(null);
 
   // Debounce timer ref
   const debounceTimerRef = useRef<ReturnType<typeof setTimeout> | null>(null);
@@ -229,10 +239,73 @@ export const SearchProductsScreen: React.FC = () => {
   }, [route.params?.initialQuery, route.params?.categoryId, performSearch]);
 
   /**
-   * Handle text input change with 350ms debounce
+   * Handle text input change with suggestion generation and 350ms debounce
    */
   const handleQueryChange = (text: string) => {
     setSearchQuery(text);
+    const trimmed = text.trim();
+
+    if (!trimmed) {
+      setSuggestions([]);
+      setIsSuggestionsLoading(false);
+      if (suggestionDebounceRef.current) clearTimeout(suggestionDebounceRef.current);
+    } else {
+      // 1. Instant local matching for recent searches & categories
+      const q = trimmed.toLowerCase();
+      const localMatches: SearchSuggestionItem[] = [];
+
+      recentSearches
+        .filter((s) => s.toLowerCase().includes(q))
+        .slice(0, 3)
+        .forEach((s) => {
+          localMatches.push({
+            id: `hist-${s}`,
+            type: "history",
+            title: s,
+            subtitle: "Recent search query",
+          });
+        });
+
+      categories
+        .filter((c) => c.name.toLowerCase().includes(q))
+        .slice(0, 2)
+        .forEach((c) => {
+          localMatches.push({
+            id: `cat-${c.id}`,
+            type: "category",
+            title: c.name,
+            subtitle: "Food Category",
+            categoryId: c.id,
+          });
+        });
+
+      setSuggestions(localMatches);
+
+      // 2. Debounced API search to fetch matching catalog products
+      if (suggestionDebounceRef.current) clearTimeout(suggestionDebounceRef.current);
+      suggestionDebounceRef.current = setTimeout(async () => {
+        setIsSuggestionsLoading(true);
+        try {
+          const res = await productsService.getProducts({ search: trimmed, limit: 4 });
+          const prodItems: SearchSuggestionItem[] = (res.data || []).map((p) => ({
+            id: `prod-${p.id}`,
+            type: "product",
+            title: p.name,
+            subtitle: `${p.brand || "Unbranded"} • ${p.category?.name || "Packaged Food"}`,
+            productId: p.id,
+          }));
+
+          setSuggestions((prev) => {
+            const nonProds = prev.filter((item) => item.type !== "product");
+            return [...nonProds, ...prodItems];
+          });
+        } catch {
+          // Keep local matches
+        } finally {
+          setIsSuggestionsLoading(false);
+        }
+      }, 250);
+    }
 
     if (debounceTimerRef.current) {
       clearTimeout(debounceTimerRef.current);
@@ -241,6 +314,33 @@ export const SearchProductsScreen: React.FC = () => {
     debounceTimerRef.current = setTimeout(() => {
       performSearch(text, activeCategory, activeGrade);
     }, 350);
+  };
+
+  /**
+   * Handle selecting a suggestion
+   */
+  const handleSelectSuggestion = (item: SearchSuggestionItem) => {
+    setIsInputFocused(false);
+    setSuggestions([]);
+
+    if (item.type === "product" && item.productId) {
+      navigation.navigate("ProductDetail", { productId: item.productId });
+    } else if (item.type === "category" && item.categoryId) {
+      setSearchQuery("");
+      setActiveCategory(item.categoryId);
+      performSearch("", item.categoryId, activeGrade);
+    } else {
+      setSearchQuery(item.title);
+      performSearch(item.title, activeCategory, activeGrade);
+    }
+  };
+
+  /**
+   * Insert query into search bar without executing immediately
+   */
+  const handleInsertQuery = (text: string) => {
+    setSearchQuery(text);
+    handleQueryChange(text);
   };
 
   /**
@@ -337,19 +437,41 @@ export const SearchProductsScreen: React.FC = () => {
             placeholderTextColor="#94A3B8"
             value={searchQuery}
             onChangeText={handleQueryChange}
+            onFocus={() => setIsInputFocused(true)}
+            onBlur={() => {
+              setTimeout(() => setIsInputFocused(false), 250);
+            }}
             returnKeyType="search"
+            onSubmitEditing={() => {
+              setIsInputFocused(false);
+              setSuggestions([]);
+              performSearch(searchQuery, activeCategory, activeGrade);
+            }}
             autoCapitalize="none"
             autoCorrect={false}
           />
           {searchQuery.length > 0 && (
             <TouchableOpacity
-              onPress={() => handleQueryChange("")}
+              onPress={() => {
+                handleQueryChange("");
+                setSuggestions([]);
+              }}
               hitSlop={{ top: 8, bottom: 8, left: 8, right: 8 }}
             >
               <Ionicons name="close-circle" size={18} color="#94A3B8" />
             </TouchableOpacity>
           )}
         </View>
+
+        {/* Live Search Suggestions Dropdown */}
+        <SearchSuggestionsDropdown
+          visible={isInputFocused && searchQuery.trim().length > 0 && suggestions.length > 0}
+          suggestions={suggestions}
+          isLoading={isSuggestionsLoading}
+          onSelectSuggestion={handleSelectSuggestion}
+          onInsertQuery={handleInsertQuery}
+          onClose={() => setIsInputFocused(false)}
+        />
       </View>
 
       {/* Filter & Sort Controls Row */}
@@ -965,6 +1087,8 @@ const styles = StyleSheet.create({
     paddingTop: 12,
     paddingBottom: 8,
     backgroundColor: "#FFFFFF",
+    position: "relative",
+    zIndex: 9999,
   },
   searchBarContainer: {
     height: 48,

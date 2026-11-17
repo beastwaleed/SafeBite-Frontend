@@ -1,4 +1,4 @@
-import React, { useState, useCallback } from "react";
+import React, { useState, useCallback, useRef } from "react";
 import {
   StyleSheet,
   View,
@@ -19,6 +19,11 @@ import { AppTabParamList, AppStackParamList } from "../../types/navigation.types
 import { COLORS, TYPOGRAPHY, SPACING, RADIUS, SHADOWS } from "../../constants/theme";
 import recentViewStorage, { RecentlyViewedProduct } from "../../storage/recentViewStorage";
 import userService from "../../api/user.service";
+import productsService from "../../api/products.service";
+import {
+  SearchSuggestionsDropdown,
+  SearchSuggestionItem,
+} from "../../components/search/SearchSuggestionsDropdown";
 
 interface HomeDashboardScreenProps {
   navigation: CompositeNavigationProp<
@@ -32,6 +37,53 @@ export const HomeDashboardScreen: React.FC<HomeDashboardScreenProps> = ({ naviga
   const [searchQuery, setSearchQuery] = useState("");
   const [isOffline] = useState(false); // Can be toggled or connected to NetInfo
   const [recentProducts, setRecentProducts] = useState<RecentlyViewedProduct[]>([]);
+
+  // Suggestions state
+  const [suggestions, setSuggestions] = useState<SearchSuggestionItem[]>([]);
+  const [isSuggestionsLoading, setIsSuggestionsLoading] = useState<boolean>(false);
+  const [isInputFocused, setIsInputFocused] = useState<boolean>(false);
+  const suggestionDebounceRef = useRef<ReturnType<typeof setTimeout> | null>(null);
+
+  const handleQueryChange = (text: string) => {
+    setSearchQuery(text);
+    const trimmed = text.trim();
+
+    if (!trimmed) {
+      setSuggestions([]);
+      setIsSuggestionsLoading(false);
+      if (suggestionDebounceRef.current) clearTimeout(suggestionDebounceRef.current);
+    } else {
+      if (suggestionDebounceRef.current) clearTimeout(suggestionDebounceRef.current);
+      suggestionDebounceRef.current = setTimeout(async () => {
+        setIsSuggestionsLoading(true);
+        try {
+          const res = await productsService.getProducts({ search: trimmed, limit: 4 });
+          const items: SearchSuggestionItem[] = (res.data || []).map((p) => ({
+            id: `prod-${p.id}`,
+            type: "product",
+            title: p.name,
+            subtitle: `${p.brand || "Unbranded"} • ${p.category?.name || "Packaged Food"}`,
+            productId: p.id,
+          }));
+          setSuggestions(items);
+        } catch {
+          setSuggestions([]);
+        } finally {
+          setIsSuggestionsLoading(false);
+        }
+      }, 250);
+    }
+  };
+
+  const handleSelectSuggestion = (item: SearchSuggestionItem) => {
+    setIsInputFocused(false);
+    setSuggestions([]);
+    if (item.type === "product" && item.productId) {
+      navigation.navigate("ProductDetail", { productId: item.productId });
+    } else {
+      navigation.navigate("Search", { initialQuery: item.title });
+    }
+  };
 
   const loadRecentlyViewed = useCallback(async () => {
     try {
@@ -139,28 +191,56 @@ export const HomeDashboardScreen: React.FC<HomeDashboardScreenProps> = ({ naviga
           </View>
         )}
 
-        {/* Search Products Input Bar */}
-        <TouchableOpacity
-          activeOpacity={0.9}
-          style={styles.searchBar}
-          onPress={() => navigation.navigate("Search", { initialQuery: searchQuery })}
-        >
-          <Ionicons
-            name="search-outline"
-            size={20}
-            color={COLORS.primaryDark}
-            style={styles.searchIcon}
+        {/* Search Products Input Bar with Suggestions */}
+        <View style={styles.homeSearchWrapper}>
+          <View style={styles.searchBar}>
+            <Ionicons
+              name="search-outline"
+              size={20}
+              color={COLORS.primaryDark}
+              style={styles.searchIcon}
+            />
+            <TextInput
+              value={searchQuery}
+              onChangeText={handleQueryChange}
+              onFocus={() => setIsInputFocused(true)}
+              onBlur={() => setTimeout(() => setIsInputFocused(false), 250)}
+              placeholder="Search products"
+              placeholderTextColor="#7A8C7F"
+              style={styles.searchInput}
+              returnKeyType="search"
+              onSubmitEditing={() => {
+                setIsInputFocused(false);
+                setSuggestions([]);
+                navigation.navigate("Search", { initialQuery: searchQuery });
+              }}
+            />
+            {searchQuery.length > 0 && (
+              <TouchableOpacity
+                onPress={() => {
+                  setSearchQuery("");
+                  setSuggestions([]);
+                }}
+                hitSlop={{ top: 8, bottom: 8, left: 8, right: 8 }}
+              >
+                <Ionicons name="close-circle" size={18} color="#94A3B8" />
+              </TouchableOpacity>
+            )}
+          </View>
+
+          {/* Live Search Suggestions Dropdown on Home */}
+          <SearchSuggestionsDropdown
+            visible={isInputFocused && searchQuery.trim().length > 0 && suggestions.length > 0}
+            suggestions={suggestions}
+            isLoading={isSuggestionsLoading}
+            onSelectSuggestion={handleSelectSuggestion}
+            onInsertQuery={(t) => {
+              setSearchQuery(t);
+              handleQueryChange(t);
+            }}
+            onClose={() => setIsInputFocused(false)}
           />
-          <TextInput
-            value={searchQuery}
-            onChangeText={setSearchQuery}
-            placeholder="Search products"
-            placeholderTextColor="#7A8C7F"
-            style={styles.searchInput}
-            returnKeyType="search"
-            onSubmitEditing={() => navigation.navigate("Search", { initialQuery: searchQuery })}
-          />
-        </TouchableOpacity>
+        </View>
 
         {/* Primary Action Button 1: Solid Dark Green Scan */}
         <TouchableOpacity
@@ -395,6 +475,11 @@ const styles = StyleSheet.create({
     color: "#8D6018",
     marginTop: 2,
   },
+  homeSearchWrapper: {
+    position: "relative",
+    zIndex: 9999,
+    marginBottom: SPACING.md,
+  },
   searchBar: {
     flexDirection: "row",
     alignItems: "center",
@@ -404,7 +489,7 @@ const styles = StyleSheet.create({
     paddingHorizontal: 16,
     borderWidth: 1.5,
     borderColor: "#C5D6C7",
-    marginBottom: SPACING.md,
+    marginBottom: 0,
   },
   searchIcon: {
     marginRight: 10,
