@@ -353,21 +353,6 @@ export const BarcodeScannerScreen: React.FC = () => {
 
     const isFound = scannerState === "PRODUCT_FOUND" && foundProduct;
 
-    // Safety status color mapping
-    const analysis = foundProduct?.latestAnalysis;
-    const grade = analysis?.grade || "N/A";
-    const statusText = analysis?.statusText || "Pending Review";
-
-    let gradeBadgeBg = "#EDF4EE";
-    let gradeBadgeText: string = COLORS.primary;
-    if (statusText === "Below Limit") {
-      gradeBadgeBg = "#DCFCE7";
-      gradeBadgeText = "#166534";
-    } else if (statusText === "Above Limit") {
-      gradeBadgeBg = "#FEE2E2";
-      gradeBadgeText = "#991B1B";
-    }
-
     return (
       <View style={styles.sheetOverlay}>
         <View style={[styles.bottomSheetCard, { paddingBottom: Math.max(insets.bottom, 24) }]}>
@@ -397,15 +382,6 @@ export const BarcodeScannerScreen: React.FC = () => {
                   {foundProduct.brand} • {foundProduct.category?.name || "Packaged Food"}
                 </Text>
                 <Text style={styles.productName}>{foundProduct.name}</Text>
-
-                {/* Grade & Safety Status Pill */}
-                {analysis && (
-                  <View style={[styles.gradePill, { backgroundColor: gradeBadgeBg }]}>
-                    <Text style={[styles.gradePillText, { color: gradeBadgeText }]}>
-                      Grade {grade} • {statusText}
-                    </Text>
-                  </View>
-                )}
               </View>
 
               {/* Action Buttons */}
@@ -818,17 +794,6 @@ const styles = StyleSheet.create({
     fontFamily: TYPOGRAPHY.fontFamily.primaryBold,
     fontSize: 18,
     color: "#202923",
-    marginBottom: 10,
-  },
-  gradePill: {
-    alignSelf: "flex-start",
-    paddingHorizontal: 10,
-    paddingVertical: 4,
-    borderRadius: 8,
-  },
-  gradePillText: {
-    fontFamily: TYPOGRAPHY.fontFamily.primarySemiBold,
-    fontSize: 12,
   },
   notFoundDescription: {
     fontFamily: TYPOGRAPHY.fontFamily.primary,
