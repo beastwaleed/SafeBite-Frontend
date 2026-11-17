@@ -27,25 +27,25 @@ export const AppNavigator: React.FC = () => {
 
           switch (route.name) {
             case "HomeTab":
-              iconName = focused ? "home" : "home-outline";
+              iconName = "home-outline";
               break;
             case "ScanTab":
               iconName = "scan-outline";
               break;
             case "AskAITab":
-              iconName = focused ? "sparkles" : "sparkles-outline";
+              iconName = "sparkles-outline";
               break;
             case "SavedTab":
-              iconName = focused ? "bookmark" : "bookmark-outline";
+              iconName = "bookmark-outline";
               break;
             case "ProfileTab":
-              iconName = focused ? "person" : "person-outline";
+              iconName = "person-outline";
               break;
             default:
               iconName = "ellipse-outline";
           }
 
-          if (focused && route.name === "HomeTab") {
+          if (focused) {
             return (
               <View style={styles.activePillContainer}>
                 <Ionicons name={iconName} size={22} color={COLORS.primary} />
@@ -102,9 +102,9 @@ const styles = StyleSheet.create({
   },
   activePillContainer: {
     backgroundColor: "#EDF4EE",
-    borderRadius: 14,
-    paddingHorizontal: 12,
-    paddingVertical: 2,
+    borderRadius: 16,
+    paddingHorizontal: 16,
+    paddingVertical: 4,
     alignItems: "center",
     justifyContent: "center",
   },
