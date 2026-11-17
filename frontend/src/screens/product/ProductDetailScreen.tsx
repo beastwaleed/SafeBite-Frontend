@@ -279,6 +279,11 @@ export const ProductDetailScreen: React.FC = () => {
     safetyReport?.score?.ruleVersion || product.latestAnalysis?.ruleVersion || "1.0.0";
   const displayRule = `Rule v${ruleVersion.split(".")[0]}.${ruleVersion.split(".")[1] || "0"}`;
 
+  const registeredBarcode =
+    product.primaryBarcode ||
+    product.matchedBarcode ||
+    (product.barcodes && product.barcodes.length > 0 ? product.barcodes[0] : null);
+
   // Evidence level text
   const primaryEvidenceLevel =
     product.researchMeasurements?.[0]?.evidenceLevel === "BRAND_LEVEL"
@@ -371,10 +376,30 @@ export const ProductDetailScreen: React.FC = () => {
             <View style={styles.metaDivider} />
             <View style={styles.metaRow}>
               <Text style={styles.metaLabel}>Barcode</Text>
-              <Text style={[styles.metaValue, styles.metaValueMonospace]}>
-                {product.primaryBarcode || product.matchedBarcode || product.barcodes?.[0] || "0000000000000"}
+              <Text
+                style={[
+                  styles.metaValue,
+                  styles.metaValueMonospace,
+                  !registeredBarcode && {
+                    color: "#94A3B8",
+                    fontFamily: TYPOGRAPHY.fontFamily.primary,
+                  },
+                ]}
+              >
+                {registeredBarcode || "Not registered"}
               </Text>
             </View>
+            {product.productCode ? (
+              <>
+                <View style={styles.metaDivider} />
+                <View style={styles.metaRow}>
+                  <Text style={styles.metaLabel}>Item code</Text>
+                  <Text style={[styles.metaValue, styles.metaValueMonospace]}>
+                    {product.productCode}
+                  </Text>
+                </View>
+              </>
+            ) : null}
           </View>
         </View>
 

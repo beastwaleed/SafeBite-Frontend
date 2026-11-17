@@ -11,6 +11,7 @@ import {
   Animated,
   Modal,
   ScrollView,
+  Image,
 } from "react-native";
 import { StatusBar } from "expo-status-bar";
 import { useSafeAreaInsets } from "react-native-safe-area-context";
@@ -644,7 +645,15 @@ export const SearchProductsScreen: React.FC = () => {
       >
         {/* Left Thumbnail Box */}
         <View style={[styles.productThumbnail, { backgroundColor: thumbnailBg }]}>
-          <Ionicons name="cube-outline" size={28} color="#5A685D" />
+          {item.imageUrl ? (
+            <Image
+              source={{ uri: item.imageUrl }}
+              style={styles.productThumbnailImage}
+              resizeMode="contain"
+            />
+          ) : (
+            <Ionicons name="cube-outline" size={28} color="#5A685D" />
+          )}
         </View>
 
         {/* Center Information Block */}
@@ -1014,6 +1023,11 @@ const styles = StyleSheet.create({
     alignItems: "center",
     justifyContent: "center",
     marginRight: 12,
+    overflow: "hidden",
+  },
+  productThumbnailImage: {
+    width: "100%",
+    height: "100%",
   },
   productInfo: {
     flex: 1,
