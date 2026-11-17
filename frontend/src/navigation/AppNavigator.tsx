@@ -1,18 +1,21 @@
 import React from "react";
 import { StyleSheet, Platform } from "react-native";
 import { createBottomTabNavigator } from "@react-navigation/bottom-tabs";
+import { createNativeStackNavigator } from "@react-navigation/native-stack";
 import { Ionicons } from "@expo/vector-icons";
-import { AppTabParamList } from "../types/navigation.types";
+import { AppTabParamList, AppStackParamList } from "../types/navigation.types";
 import { HomeDashboardScreen } from "../screens/home/HomeDashboardScreen";
 import { ProfileScreen } from "../screens/profile/ProfileScreen";
 import { BarcodeScannerScreen } from "../screens/scan/BarcodeScannerScreen";
 import { AskAIPlaceholderScreen } from "../screens/placeholders/AskAIPlaceholderScreen";
 import { SavedProductsScreen } from "../screens/saved/SavedProductsScreen";
+import { SearchProductsScreen } from "../screens/search/SearchProductsScreen";
 import { COLORS, TYPOGRAPHY, DIMENSIONS } from "../constants/theme";
 
 const Tab = createBottomTabNavigator<AppTabParamList>();
+const Stack = createNativeStackNavigator<AppStackParamList>();
 
-export const AppNavigator: React.FC = () => {
+const MainTabsNavigator: React.FC = () => {
   return (
     <Tab.Navigator
       initialRouteName="HomeTab"
@@ -75,6 +78,21 @@ export const AppNavigator: React.FC = () => {
         options={{ tabBarLabel: "Profile" }}
       />
     </Tab.Navigator>
+  );
+};
+
+export const AppNavigator: React.FC = () => {
+  return (
+    <Stack.Navigator
+      initialRouteName="MainTabs"
+      screenOptions={{
+        headerShown: false,
+        animation: "slide_from_right",
+      }}
+    >
+      <Stack.Screen name="MainTabs" component={MainTabsNavigator} />
+      <Stack.Screen name="Search" component={SearchProductsScreen} />
+    </Stack.Navigator>
   );
 };
 

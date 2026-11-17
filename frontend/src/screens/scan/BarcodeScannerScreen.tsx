@@ -30,7 +30,7 @@ type ScannerState = "SCANNING" | "SEARCHING" | "PRODUCT_FOUND" | "BARCODE_NOT_FO
 
 export const BarcodeScannerScreen: React.FC = () => {
   const insets = useSafeAreaInsets();
-  const navigation = useNavigation<BottomTabNavigationProp<AppTabParamList>>();
+  const navigation = useNavigation<any>();
 
   // Camera permissions hook from expo-camera
   const [permission, requestPermission] = useCameraPermissions();
@@ -441,6 +441,20 @@ export const BarcodeScannerScreen: React.FC = () => {
                 activeOpacity={0.8}
               >
                 <Text style={styles.sheetSecondaryButtonText}>Enter barcode manually</Text>
+              </TouchableOpacity>
+
+              <TouchableOpacity
+                style={[styles.sheetSecondaryButton, { borderColor: "#A7D7B5", backgroundColor: "#F0F7F2" }]}
+                onPress={() => {
+                  resumeScanning();
+                  navigation.navigate("Search");
+                }}
+                activeOpacity={0.8}
+              >
+                <Ionicons name="search-outline" size={16} color={COLORS.primary} style={{ marginRight: 6 }} />
+                <Text style={[styles.sheetSecondaryButtonText, { color: COLORS.primary, fontFamily: TYPOGRAPHY.fontFamily.primarySemiBold }]}>
+                  Search catalog by name
+                </Text>
               </TouchableOpacity>
             </View>
           )}

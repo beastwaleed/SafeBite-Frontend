@@ -99,6 +99,18 @@ export const userService = {
   },
 
   /**
+   * Record user search query in history.
+   * Backend Endpoint: POST /api/user/history/search
+   */
+  async recordSearch(query: string): Promise<void> {
+    try {
+      await apiClient.post(ENDPOINTS.USER.HISTORY_SEARCH, { query });
+    } catch {
+      // Non-blocking history logging
+    }
+  },
+
+  /**
    * Clear user scan and search history.
    * Backend Endpoint: DELETE /api/user/history
    */

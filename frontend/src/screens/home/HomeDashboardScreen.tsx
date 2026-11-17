@@ -11,12 +11,17 @@ import {
 } from "react-native";
 import { Ionicons } from "@expo/vector-icons";
 import { useSafeAreaInsets } from "react-native-safe-area-context";
+import { CompositeNavigationProp } from "@react-navigation/native";
 import { BottomTabNavigationProp } from "@react-navigation/bottom-tabs";
-import { AppTabParamList } from "../../types/navigation.types";
+import { NativeStackNavigationProp } from "@react-navigation/native-stack";
+import { AppTabParamList, AppStackParamList } from "../../types/navigation.types";
 import { COLORS, TYPOGRAPHY, SPACING, RADIUS, SHADOWS } from "../../constants/theme";
 
 interface HomeDashboardScreenProps {
-  navigation: BottomTabNavigationProp<AppTabParamList, "HomeTab">;
+  navigation: CompositeNavigationProp<
+    BottomTabNavigationProp<AppTabParamList, "HomeTab">,
+    NativeStackNavigationProp<AppStackParamList>
+  >;
 }
 
 interface SampleProduct {
@@ -118,7 +123,11 @@ export const HomeDashboardScreen: React.FC<HomeDashboardScreenProps> = ({ naviga
         )}
 
         {/* Search Products Input Bar */}
-        <View style={styles.searchBar}>
+        <TouchableOpacity
+          activeOpacity={0.9}
+          style={styles.searchBar}
+          onPress={() => navigation.navigate("Search", { initialQuery: searchQuery })}
+        >
           <Ionicons
             name="search-outline"
             size={20}
@@ -132,8 +141,9 @@ export const HomeDashboardScreen: React.FC<HomeDashboardScreenProps> = ({ naviga
             placeholderTextColor="#7A8C7F"
             style={styles.searchInput}
             returnKeyType="search"
+            onSubmitEditing={() => navigation.navigate("Search", { initialQuery: searchQuery })}
           />
-        </View>
+        </TouchableOpacity>
 
         {/* Primary Action Button 1: Solid Dark Green Scan */}
         <TouchableOpacity
@@ -154,7 +164,7 @@ export const HomeDashboardScreen: React.FC<HomeDashboardScreenProps> = ({ naviga
         <TouchableOpacity
           activeOpacity={0.88}
           style={styles.secondarySearchButton}
-          onPress={() => navigation.navigate("ScanTab")}
+          onPress={() => navigation.navigate("Search", { initialQuery: searchQuery })}
         >
           <Ionicons
             name="search-outline"
@@ -176,7 +186,7 @@ export const HomeDashboardScreen: React.FC<HomeDashboardScreenProps> = ({ naviga
             </View>
             <TouchableOpacity
               activeOpacity={0.7}
-              onPress={() => navigation.navigate("SavedTab")}
+              onPress={() => navigation.navigate("Search")}
             >
               <Text style={styles.viewAllLink}>View all</Text>
             </TouchableOpacity>
@@ -192,7 +202,7 @@ export const HomeDashboardScreen: React.FC<HomeDashboardScreenProps> = ({ naviga
                 key={item.id}
                 activeOpacity={0.88}
                 style={styles.productCard}
-                onPress={() => navigation.navigate("ScanTab")}
+                onPress={() => navigation.navigate("Search", { initialQuery: item.name })}
               >
                 {/* Upper Color Box Container */}
                 <View

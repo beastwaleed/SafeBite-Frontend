@@ -17,7 +17,12 @@ export type AppTabParamList = {
   ProfileTab: undefined;
 };
 
+export type AppStackParamList = {
+  MainTabs: NavigatorScreenParams<AppTabParamList> | undefined;
+  Search: { initialQuery?: string; categoryId?: string } | undefined;
+};
+
 export type RootStackParamList = {
   Auth: NavigatorScreenParams<AuthStackParamList>;
-  App: NavigatorScreenParams<AppTabParamList>;
+  App: NavigatorScreenParams<AppStackParamList>;
 };
