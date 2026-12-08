@@ -15,6 +15,7 @@ import { useNavigation, useRoute, RouteProp } from "@react-navigation/native";
 import { NativeStackNavigationProp } from "@react-navigation/native-stack";
 import { AppStackParamList } from "../../types/navigation.types";
 import { COLORS, TYPOGRAPHY, SHADOWS } from "../../constants/theme";
+import { BrandLogoImage } from "../../components/common";
 import productsService from "../../api/products.service";
 import { ProductDetail, SafetyReportData } from "../../types/api.types";
 
@@ -217,7 +218,12 @@ export const ProductComparisonScreen: React.FC = () => {
                 </TouchableOpacity>
 
                 <View style={styles.miniThumbnailBox}>
-                  <Ionicons name="cube-outline" size={24} color="#085F2D" />
+                  <BrandLogoImage
+                    imageUrl={productA.imageUrl}
+                    style={styles.miniThumbnailImage}
+                    iconSize={24}
+                    iconColor="#085F2D"
+                  />
                 </View>
 
                 <View style={styles.slotPill}>
@@ -266,7 +272,12 @@ export const ProductComparisonScreen: React.FC = () => {
                 </TouchableOpacity>
 
                 <View style={styles.miniThumbnailBox}>
-                  <Ionicons name="cube-outline" size={24} color="#085F2D" />
+                  <BrandLogoImage
+                    imageUrl={productB.imageUrl}
+                    style={styles.miniThumbnailImage}
+                    iconSize={24}
+                    iconColor="#085F2D"
+                  />
                 </View>
 
                 <View style={styles.slotPill}>
@@ -543,6 +554,11 @@ const styles = StyleSheet.create({
     alignItems: "center",
     justifyContent: "center",
     marginBottom: 8,
+    overflow: "hidden",
+  },
+  miniThumbnailImage: {
+    width: 36,
+    height: 36,
   },
   slotPill: {
     alignSelf: "flex-start",

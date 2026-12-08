@@ -189,17 +189,19 @@ export const AuthProvider: React.FC<{ children: ReactNode }> = ({ children }) =>
    * Sign Out
    */
   const signOut = async () => {
-    try {
-      await authService.signOut();
-    } catch {
-      // Backend is stateless; proceed with local cleanup
-    } finally {
-      setUser(null);
-      setToken(null);
-      setAuthTokenInMemory(null);
-      await secureStorage.clearSession();
-      setAuthError(null);
-    }
+    // Clear the local session first so the UI returns to the auth stack
+    // immediately. The backend call is stateless, so it must never delay or
+    // block sign-out (it used to wait up to the 30s request timeout).
+    setUser(null);
+    setToken(null);
+    setAuthTokenInMemory(null);
+    setAuthError(null);
+    await secureStorage.clearSession();
+
+    // Best-effort notification to the backend, fired after local cleanup.
+    void authService.signOut().catch(() => {
+      // Backend is stateless; local sign-out already succeeded.
+    });
   };
 
   /**

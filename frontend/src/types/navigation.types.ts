@@ -12,7 +12,14 @@ export type AuthStackParamList = {
 export type AppTabParamList = {
   HomeTab: undefined;
   ScanTab: undefined;
-  AskAITab: undefined;
+  AskAITab:
+    | {
+        productId?: string;
+        productName?: string;
+        brand?: string;
+        initialPrompt?: string;
+      }
+    | undefined;
   SavedTab: undefined;
   ProfileTab: undefined;
 };

@@ -1,4 +1,4 @@
-import React, { useState, useEffect } from "react";
+import React, { useState, useEffect, useRef } from "react";
 import {
   StyleSheet,
   View,
@@ -7,6 +7,7 @@ import {
   SafeAreaView,
   TouchableOpacity,
   KeyboardAvoidingView,
+  Keyboard,
   Platform,
   TextInput,
 } from "react-native";
@@ -44,6 +45,17 @@ export const ForgotPasswordScreen: React.FC<ForgotPasswordScreenProps> = ({
   const [errorMessage, setErrorMessage] = useState<string | null>(null);
   const [statusMessage, setStatusMessage] = useState<string | null>(null);
   const [cooldownSeconds, setCooldownSeconds] = useState(0);
+  const scrollRef = useRef<React.ComponentRef<typeof ScrollView>>(null);
+
+  // Android does not resize the window for the keyboard (edge-to-edge), so the
+  // form has to be scrolled into the space left above the keyboard.
+  useEffect(() => {
+    if (Platform.OS !== "android") return;
+    const sub = Keyboard.addListener("keyboardDidShow", () => {
+      scrollRef.current?.scrollToEnd({ animated: true });
+    });
+    return () => sub.remove();
+  }, []);
 
   // 30s cooldown timer for OTP resend
   useEffect(() => {
@@ -166,11 +178,14 @@ export const ForgotPasswordScreen: React.FC<ForgotPasswordScreenProps> = ({
     <SafeAreaView style={styles.safeArea}>
       <KeyboardAvoidingView
         style={styles.keyboardView}
-        behavior={Platform.OS === "ios" ? "padding" : undefined}
+        behavior={Platform.OS === "web" ? undefined : "padding"}
         enabled={Platform.OS !== "web"}
+        keyboardVerticalOffset={0}
       >
         <ScrollView
+          ref={scrollRef}
           contentContainerStyle={styles.container}
+          keyboardDismissMode="interactive"
           keyboardShouldPersistTaps={Platform.OS === "web" ? "always" : "handled"}
         >
           {/* Top Bar */}

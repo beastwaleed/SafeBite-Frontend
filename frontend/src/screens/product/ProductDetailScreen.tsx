@@ -17,6 +17,7 @@ import { useNavigation, useRoute, RouteProp } from "@react-navigation/native";
 import { NativeStackNavigationProp } from "@react-navigation/native-stack";
 import { AppStackParamList } from "../../types/navigation.types";
 import { COLORS, TYPOGRAPHY, SPACING, RADIUS, SHADOWS } from "../../constants/theme";
+import { BrandLogoImage } from "../../components/common";
 import productsService from "../../api/products.service";
 import userService from "../../api/user.service";
 import recentViewStorage from "../../storage/recentViewStorage";
@@ -428,18 +429,14 @@ export const ProductDetailScreen: React.FC = () => {
           </View>
         )}
 
-        {/* Card 1: Neutral Image Box (Screen 8, Page 21) */}
+        {/* Card 1: Brand Logo / Image Box (Screen 8, Page 21) */}
         <View style={styles.imageBoxCard}>
-          {product.imageUrl ? (
-            <Image source={{ uri: product.imageUrl }} style={styles.productImage} resizeMode="contain" />
-          ) : (
-            <View style={styles.neutralImageInner}>
-              <View style={styles.cubeIconCircle}>
-                <Ionicons name="cube-outline" size={38} color="#085F2D" />
-              </View>
-              <Text style={styles.neutralImageLabel}>Neutral image placeholder</Text>
-            </View>
-          )}
+          <BrandLogoImage
+            imageUrl={product.imageUrl}
+            style={styles.productImage}
+            iconSize={42}
+            iconColor="#085F2D"
+          />
         </View>
 
         {/* Card 2: Product Identity Card */}
@@ -476,17 +473,6 @@ export const ProductDetailScreen: React.FC = () => {
                 {registeredBarcode || "Not registered"}
               </Text>
             </View>
-            {product.productCode ? (
-              <>
-                <View style={styles.metaDivider} />
-                <View style={styles.metaRow}>
-                  <Text style={styles.metaLabel}>Item code</Text>
-                  <Text style={[styles.metaValue, styles.metaValueMonospace]}>
-                    {product.productCode}
-                  </Text>
-                </View>
-              </>
-            ) : null}
           </View>
         </View>
 
@@ -513,7 +499,12 @@ export const ProductDetailScreen: React.FC = () => {
                   }
                   style={{ marginRight: 6 }}
                 />
-                <Text style={styles.sectionSmallHeader}>HEALTH PROFILE ASSESSMENT</Text>
+                <Text
+                  style={[styles.sectionSmallHeader, styles.healthSectionHeader]}
+                  numberOfLines={2}
+                >
+                  HEALTH PROFILE ASSESSMENT
+                </Text>
               </View>
 
               <View
@@ -744,9 +735,14 @@ export const ProductDetailScreen: React.FC = () => {
           <TouchableOpacity
             style={styles.actionIconButton}
             onPress={() => {
-              // Navigate to Ask AI Tab
+              // Navigate to Ask AI Tab with active product context
               navigation.navigate("MainTabs", {
                 screen: "AskAITab",
+                params: {
+                  productId,
+                  productName: product?.name,
+                  brand: product?.brand,
+                },
               } as any);
             }}
             activeOpacity={0.8}
@@ -1034,10 +1030,18 @@ const styles = StyleSheet.create({
     marginBottom: 8,
   },
   healthTitleWrap: {
+    flex: 1,
+    minWidth: 0,
     flexDirection: "row",
     alignItems: "center",
+    marginRight: 8,
+  },
+  healthSectionHeader: {
+    flex: 1,
+    marginBottom: 0,
   },
   healthStatusBadge: {
+    flexShrink: 0,
     paddingHorizontal: 8,
     paddingVertical: 3,
     borderRadius: 6,

@@ -20,6 +20,7 @@ import { BottomTabNavigationProp } from "@react-navigation/bottom-tabs";
 import { AppTabParamList } from "../../types/navigation.types";
 import { COLORS, TYPOGRAPHY, SPACING, RADIUS, SHADOWS } from "../../constants/theme";
 import { SafeBiteCard } from "../../components/common/SafeBiteCard";
+import { BrandLogoImage } from "../../components/common/BrandLogoImage";
 import { SafeBiteButton } from "../../components/common/SafeBiteButton";
 import { userService } from "../../api/user.service";
 import { parseApiError } from "../../api/error-handler";
@@ -226,7 +227,7 @@ export const SavedProductsScreen: React.FC<SavedProductsScreenProps> = ({ naviga
 
               return (
                 <TouchableOpacity
-                  key={item.id || item.favoriteId || item.watchlistId || idx}
+                  key={`${item.favoriteId || item.watchlistId || item.id || "saved"}-${idx}`}
                   activeOpacity={0.85}
                   onPress={() => {
                     if (pId) {
@@ -238,19 +239,12 @@ export const SavedProductsScreen: React.FC<SavedProductsScreenProps> = ({ naviga
                   <SafeBiteCard style={styles.richProductCard}>
                     {/* Left: Thumbnail */}
                     <View style={styles.thumbnailContainer}>
-                      {prod.imageUrl ? (
-                        <Image
-                          source={{ uri: prod.imageUrl }}
-                          style={styles.thumbnailImage}
-                          resizeMode="cover"
-                        />
-                      ) : (
-                        <Ionicons
-                          name="cube-outline"
-                          size={28}
-                          color="#085F2D"
-                        />
-                      )}
+                      <BrandLogoImage
+                        imageUrl={prod.imageUrl}
+                        style={styles.thumbnailImage}
+                        iconSize={28}
+                        iconColor="#085F2D"
+                      />
                     </View>
 
                     {/* Middle: Info */}

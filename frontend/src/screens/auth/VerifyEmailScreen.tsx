@@ -1,4 +1,4 @@
-import React, { useState, useEffect } from "react";
+import React, { useState, useEffect, useRef } from "react";
 import {
   StyleSheet,
   View,
@@ -7,6 +7,7 @@ import {
   SafeAreaView,
   TouchableOpacity,
   KeyboardAvoidingView,
+  Keyboard,
   Platform,
   TextInput,
 } from "react-native";
@@ -31,6 +32,17 @@ export const VerifyEmailScreen: React.FC<VerifyEmailScreenProps> = ({ navigation
   const [errorMessage, setErrorMessage] = useState<string | null>(null);
   const [successNotice, setSuccessNotice] = useState<string | null>(null);
   const [cooldownSeconds, setCooldownSeconds] = useState(30);
+  const scrollRef = useRef<React.ComponentRef<typeof ScrollView>>(null);
+
+  // Android does not resize the window for the keyboard (edge-to-edge), so the
+  // code field and buttons have to be scrolled above the keyboard.
+  useEffect(() => {
+    if (Platform.OS !== "android") return;
+    const sub = Keyboard.addListener("keyboardDidShow", () => {
+      scrollRef.current?.scrollToEnd({ animated: true });
+    });
+    return () => sub.remove();
+  }, []);
 
   // 30-second cooldown countdown timer
   useEffect(() => {
@@ -89,11 +101,14 @@ export const VerifyEmailScreen: React.FC<VerifyEmailScreenProps> = ({ navigation
     <SafeAreaView style={styles.safeArea}>
       <KeyboardAvoidingView
         style={styles.keyboardView}
-        behavior={Platform.OS === "ios" ? "padding" : undefined}
+        behavior={Platform.OS === "web" ? undefined : "padding"}
         enabled={Platform.OS !== "web"}
+        keyboardVerticalOffset={0}
       >
         <ScrollView
+          ref={scrollRef}
           contentContainerStyle={styles.container}
+          keyboardDismissMode="interactive"
           keyboardShouldPersistTaps={Platform.OS === "web" ? "always" : "handled"}
         >
           {/* Top Bar */}

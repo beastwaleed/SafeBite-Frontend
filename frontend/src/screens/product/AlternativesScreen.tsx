@@ -16,6 +16,7 @@ import { useNavigation, useRoute, RouteProp } from "@react-navigation/native";
 import { NativeStackNavigationProp } from "@react-navigation/native-stack";
 import { AppStackParamList } from "../../types/navigation.types";
 import { COLORS, TYPOGRAPHY, SHADOWS } from "../../constants/theme";
+import { BrandLogoImage } from "../../components/common";
 import productsService from "../../api/products.service";
 import { ProductDetail, AlternativesData, AlternativeRecommendationItem } from "../../types/api.types";
 
@@ -249,14 +250,12 @@ export const AlternativesScreen: React.FC = () => {
             <View key={cand.productId || idx} style={styles.candidateCard}>
               {/* Top Image Box */}
               <View style={styles.imagePlaceholderBox}>
-                {cand.imageUrl ? (
-                  <Image source={{ uri: cand.imageUrl }} style={styles.cardImage} resizeMode="contain" />
-                ) : (
-                  <View style={styles.cubeBox}>
-                    <Ionicons name="cube-outline" size={36} color="#085F2D" />
-                    <Text style={styles.imagePlaceholderText}>Image placeholder</Text>
-                  </View>
-                )}
+                <BrandLogoImage
+                  imageUrl={cand.imageUrl}
+                  style={styles.cardImage}
+                  iconSize={36}
+                  iconColor="#085F2D"
+                />
               </View>
 
               {/* Rationale Pill */}

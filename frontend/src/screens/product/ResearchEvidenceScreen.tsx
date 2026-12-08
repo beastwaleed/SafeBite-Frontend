@@ -272,7 +272,7 @@ export const ResearchEvidenceScreen: React.FC = () => {
           </View>
         ) : (
           sources.map((src, index) => (
-            <View key={src.id || index} style={styles.sourceCard}>
+            <View key={`${src.id || "src"}-${index}`} style={styles.sourceCard}>
               {/* Evidence Badge */}
               <View style={styles.badgeRow}>
                 <View style={styles.categoryBadge}>

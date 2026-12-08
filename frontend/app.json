@@ -19,8 +19,10 @@
       },
       "predictiveBackGestureEnabled": false,
       "permissions": [
-        "android.permission.CAMERA"
-      ]
+        "android.permission.CAMERA",
+        "android.permission.RECORD_AUDIO"
+      ],
+      "package": "com.waleedafzal.safebite"
     },
     "web": {
       "favicon": "./assets/SafeBite-Logo.png"
@@ -33,7 +35,22 @@
         {
           "cameraPermission": "Allow SafeBite to access your camera to scan food product barcodes."
         }
+      ],
+      [
+        "expo-build-properties",
+        {
+          "android": {
+            "buildArchs": [
+              "arm64-v8a"
+            ]
+          }
+        }
       ]
-    ]
+    ],
+    "extra": {
+      "eas": {
+        "projectId": "d1a338a0-4fa1-4d42-b164-182263d887e3"
+      }
+    }
   }
 }

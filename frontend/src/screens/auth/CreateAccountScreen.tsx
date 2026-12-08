@@ -1,4 +1,4 @@
-import React, { useState } from "react";
+import React, { useState, useEffect, useRef } from "react";
 import {
   StyleSheet,
   View,
@@ -7,6 +7,7 @@ import {
   SafeAreaView,
   TouchableOpacity,
   KeyboardAvoidingView,
+  Keyboard,
   Platform,
 } from "react-native";
 import { Ionicons } from "@expo/vector-icons";
@@ -33,6 +34,17 @@ export const CreateAccountScreen: React.FC<CreateAccountScreenProps> = ({ naviga
   const [errorMessage, setErrorMessage] = useState<string | null>(null);
   const [fieldErrors, setFieldErrors] = useState<Record<string, string>>({});
   const [emailSuggestion, setEmailSuggestion] = useState<string | null>(null);
+  const scrollRef = useRef<React.ComponentRef<typeof ScrollView>>(null);
+
+  // Android does not resize the window for the keyboard (edge-to-edge), so the
+  // form has to be scrolled into the space left above the keyboard.
+  useEffect(() => {
+    if (Platform.OS !== "android") return;
+    const sub = Keyboard.addListener("keyboardDidShow", () => {
+      scrollRef.current?.scrollToEnd({ animated: true });
+    });
+    return () => sub.remove();
+  }, []);
 
   // Strict backend name policy validation (GR-S-01)
   const validateFullName = (name: string): string | null => {
@@ -129,11 +141,14 @@ export const CreateAccountScreen: React.FC<CreateAccountScreenProps> = ({ naviga
     <SafeAreaView style={styles.safeArea}>
       <KeyboardAvoidingView
         style={styles.keyboardView}
-        behavior={Platform.OS === "ios" ? "padding" : undefined}
+        behavior={Platform.OS === "web" ? undefined : "padding"}
         enabled={Platform.OS !== "web"}
+        keyboardVerticalOffset={0}
       >
         <ScrollView
+          ref={scrollRef}
           contentContainerStyle={styles.container}
+          keyboardDismissMode="interactive"
           keyboardShouldPersistTaps={Platform.OS === "web" ? "always" : "handled"}
         >
           {/* Top Bar with Back Arrow */}

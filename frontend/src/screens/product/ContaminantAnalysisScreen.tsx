@@ -15,6 +15,7 @@ import { useNavigation, useRoute, RouteProp } from "@react-navigation/native";
 import { NativeStackNavigationProp } from "@react-navigation/native-stack";
 import { AppStackParamList } from "../../types/navigation.types";
 import { COLORS, TYPOGRAPHY, SHADOWS } from "../../constants/theme";
+import { BrandLogoImage } from "../../components/common";
 import productsService from "../../api/products.service";
 import { ProductDetail, SafetyReportData, SafetyScoreClrBreakdown } from "../../types/api.types";
 
@@ -164,7 +165,12 @@ export const ContaminantAnalysisScreen: React.FC = () => {
         {/* Product Identity Banner Card (Screen 9, Page 28) */}
         <View style={styles.productBannerCard}>
           <View style={styles.thumbnailBox}>
-            <Ionicons name="cube-outline" size={26} color="#085F2D" />
+            <BrandLogoImage
+              imageUrl={product.imageUrl}
+              style={styles.thumbnailImage}
+              iconSize={26}
+              iconColor="#085F2D"
+            />
           </View>
           <View style={styles.bannerInfo}>
             <View style={styles.dataPill}>
@@ -238,15 +244,17 @@ export const ContaminantAnalysisScreen: React.FC = () => {
         {/* Contaminant Results Section (Page 28) */}
         <View style={styles.resultsSectionCard}>
           <View style={styles.sectionHeaderRow}>
-            <View>
+            <View style={styles.sectionHeaderLeft}>
               <Text style={styles.sectionTitleGreen}>Contaminant results</Text>
               {symbolsList ? (
                 <Text style={styles.sectionSubtitleSymbols}>{symbolsList}</Text>
               ) : null}
             </View>
-            <Text style={styles.contaminantCountText}>
-              {clrList.length || 5} contaminants
-            </Text>
+            <View style={styles.contaminantCountPill}>
+              <Text style={styles.contaminantCountText}>
+                {clrList.length || 5} contaminants
+              </Text>
+            </View>
           </View>
 
           {/* List of Contaminant Breakdown Accordion Items */}
@@ -343,19 +351,6 @@ export const ContaminantAnalysisScreen: React.FC = () => {
                       </View>
                     </View>
 
-                    <View style={styles.expandedGridRow}>
-                      <View style={styles.expandedGridCell}>
-                        <Text style={styles.cellLabel}>Measurement basis</Text>
-                        <Text style={styles.cellValue}>{item.basis || "Wet mass"}</Text>
-                      </View>
-                      <View style={styles.expandedGridCell}>
-                        <Text style={styles.cellLabel}>Reason code</Text>
-                        <Text style={styles.cellValue}>
-                          {item.reasonCode || (item.clr ? "Valid comparison" : "NO_MEASUREMENT")}
-                        </Text>
-                      </View>
-                    </View>
-
                     {item.clr != null && (
                       <View style={styles.clrMarginRow}>
                         <View style={styles.clrMarginCell}>
@@ -423,7 +418,7 @@ export const ContaminantAnalysisScreen: React.FC = () => {
             }
             activeOpacity={0.88}
           >
-            <Ionicons name="swap-horizontal-outline" size={18} color="#FFFFFF" style={{ marginRight: 8 }} />
+            <Ionicons name="swap-horizontal-outline" size={17} color="#FFFFFF" />
             <Text style={styles.compareButtonText}>Compare product</Text>
           </TouchableOpacity>
 
@@ -432,11 +427,16 @@ export const ContaminantAnalysisScreen: React.FC = () => {
             onPress={() => {
               navigation.navigate("MainTabs", {
                 screen: "AskAITab",
+                params: {
+                  productId,
+                  productName: product.name,
+                  brand: product.brand,
+                },
               } as any);
             }}
             activeOpacity={0.88}
           >
-            <Ionicons name="sparkles-outline" size={18} color="#085F2D" style={{ marginRight: 8 }} />
+            <Ionicons name="sparkles-outline" size={17} color="#085F2D" />
             <Text style={styles.askAiButtonText}>Ask AI</Text>
           </TouchableOpacity>
         </View>
@@ -499,10 +499,17 @@ const styles = StyleSheet.create({
     width: 48,
     height: 48,
     borderRadius: 10,
-    backgroundColor: "#EFF6F1",
+    backgroundColor: "#FFFFFF",
+    borderWidth: 1,
+    borderColor: "#E5ECE6",
     alignItems: "center",
     justifyContent: "center",
     marginRight: 12,
+    overflow: "hidden",
+  },
+  thumbnailImage: {
+    width: 38,
+    height: 38,
   },
   bannerInfo: {
     flex: 1,
@@ -545,6 +552,8 @@ const styles = StyleSheet.create({
   },
   metaCol: {
     flex: 1,
+    minWidth: 0,
+    paddingHorizontal: 4,
     alignItems: "center",
   },
   metaColDivider: {
@@ -560,7 +569,8 @@ const styles = StyleSheet.create({
   },
   metaColValue: {
     fontFamily: TYPOGRAPHY.fontFamily.primarySemiBold,
-    fontSize: 12,
+    fontSize: 11.5,
+    lineHeight: 15,
     color: "#0F172A",
     textAlign: "center",
   },
@@ -670,6 +680,11 @@ const styles = StyleSheet.create({
     alignItems: "flex-start",
     marginBottom: 12,
   },
+  sectionHeaderLeft: {
+    flex: 1,
+    minWidth: 0,
+    marginRight: 8,
+  },
   sectionTitleGreen: {
     fontFamily: TYPOGRAPHY.fontFamily.primaryBold,
     fontSize: 17,
@@ -681,10 +696,17 @@ const styles = StyleSheet.create({
     color: "#64748B",
     marginTop: 2,
   },
+  contaminantCountPill: {
+    flexShrink: 0,
+    backgroundColor: "#F1F5F9",
+    borderRadius: 9999,
+    paddingHorizontal: 10,
+    paddingVertical: 4,
+  },
   contaminantCountText: {
     fontFamily: TYPOGRAPHY.fontFamily.primaryMedium,
-    fontSize: 12,
-    color: "#64748B",
+    fontSize: 11.5,
+    color: "#475569",
   },
   contaminantItemBox: {
     borderBottomWidth: 1,
@@ -695,8 +717,11 @@ const styles = StyleSheet.create({
     flexDirection: "row",
     alignItems: "center",
     justifyContent: "space-between",
+    gap: 8,
   },
   contaminantLeftCol: {
+    flex: 1,
+    minWidth: 0,
     flexDirection: "row",
     alignItems: "center",
   },
@@ -827,10 +852,12 @@ const styles = StyleSheet.create({
     marginBottom: 14,
   },
   compareButtonSolid: {
-    flex: 1,
+    flex: 1.3,
     backgroundColor: "#085F2D",
     borderRadius: 14,
     paddingVertical: 14,
+    paddingHorizontal: 12,
+    gap: 6,
     flexDirection: "row",
     alignItems: "center",
     justifyContent: "center",
@@ -838,14 +865,16 @@ const styles = StyleSheet.create({
   },
   compareButtonText: {
     fontFamily: TYPOGRAPHY.fontFamily.primarySemiBold,
-    fontSize: 14,
+    fontSize: 13.5,
     color: "#FFFFFF",
   },
   askAiButtonOutlined: {
-    flex: 1,
+    flex: 0.75,
     backgroundColor: "#FFFFFF",
     borderRadius: 14,
     paddingVertical: 14,
+    paddingHorizontal: 12,
+    gap: 6,
     flexDirection: "row",
     alignItems: "center",
     justifyContent: "center",
@@ -854,7 +883,7 @@ const styles = StyleSheet.create({
   },
   askAiButtonText: {
     fontFamily: TYPOGRAPHY.fontFamily.primarySemiBold,
-    fontSize: 14,
+    fontSize: 13.5,
     color: "#085F2D",
   },
   disclaimerText: {

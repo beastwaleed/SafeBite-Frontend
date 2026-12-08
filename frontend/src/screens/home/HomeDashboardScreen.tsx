@@ -17,6 +17,7 @@ import { BottomTabNavigationProp } from "@react-navigation/bottom-tabs";
 import { NativeStackNavigationProp } from "@react-navigation/native-stack";
 import { AppTabParamList, AppStackParamList } from "../../types/navigation.types";
 import { COLORS, TYPOGRAPHY, SPACING, RADIUS, SHADOWS } from "../../constants/theme";
+import { BrandLogoImage } from "../../components/common";
 import recentViewStorage, { RecentlyViewedProduct } from "../../storage/recentViewStorage";
 import userService from "../../api/user.service";
 import productsService from "../../api/products.service";
@@ -116,7 +117,13 @@ export const HomeDashboardScreen: React.FC<HomeDashboardScreenProps> = ({ naviga
             .filter(Boolean) as RecentlyViewedProduct[];
 
           if (mapped.length > 0) {
-            setRecentProducts(mapped.slice(0, 8));
+            const seenIds = new Set<string>();
+            const uniqueMapped = mapped.filter((m) => {
+              if (seenIds.has(m.id)) return false;
+              seenIds.add(m.id);
+              return true;
+            });
+            setRecentProducts(uniqueMapped.slice(0, 8));
             return;
           }
         }
@@ -307,28 +314,21 @@ export const HomeDashboardScreen: React.FC<HomeDashboardScreenProps> = ({ naviga
               showsHorizontalScrollIndicator={false}
               contentContainerStyle={styles.carouselContainer}
             >
-              {recentProducts.map((item) => (
+              {recentProducts.map((item, idx) => (
                 <TouchableOpacity
-                  key={item.id}
+                  key={`${item.id}-${idx}`}
                   activeOpacity={0.88}
                   style={styles.productCard}
                   onPress={() => navigation.navigate("ProductDetail", { productId: item.id })}
                 >
                   {/* Upper Image / Icon Container */}
                   <View style={styles.productImageContainer}>
-                    {item.imageUrl ? (
-                      <Image
-                        source={{ uri: item.imageUrl }}
-                        style={styles.productThumb}
-                        resizeMode="cover"
-                      />
-                    ) : (
-                      <Ionicons
-                        name="cube-outline"
-                        size={32}
-                        color="#085F2D"
-                      />
-                    )}
+                    <BrandLogoImage
+                      imageUrl={item.imageUrl}
+                      style={styles.productThumb}
+                      iconSize={32}
+                      iconColor="#085F2D"
+                    />
                     {item.grade && (
                       <View
                         style={[
@@ -434,8 +434,8 @@ const styles = StyleSheet.create({
   },
   headerTitle: {
     fontFamily: TYPOGRAPHY.fontFamily.primaryBold,
-    fontSize: 24,
-    lineHeight: 30,
+    fontSize: 21,
+    lineHeight: 28,
     color: "#084D25",
   },
   profileButton: {
@@ -587,22 +587,26 @@ const styles = StyleSheet.create({
   productImageContainer: {
     height: 105,
     borderRadius: 12,
-    backgroundColor: "#EFF6F1",
+    backgroundColor: "#FFFFFF",
+    borderWidth: 1,
+    borderColor: "#E5ECE6",
     justifyContent: "center",
     alignItems: "center",
+    padding: 10,
     marginBottom: 8,
     overflow: "hidden",
     position: "relative",
   },
   productThumb: {
-    width: "100%",
-    height: "100%",
-    borderRadius: 12,
+    width: "88%",
+    height: "88%",
+    borderRadius: 8,
   },
   gradeBadgeChip: {
     position: "absolute",
-    top: 6,
-    right: 6,
+    top: 5,
+    right: 5,
+    zIndex: 2,
     backgroundColor: COLORS.primary,
     paddingHorizontal: 6,
     paddingVertical: 2,

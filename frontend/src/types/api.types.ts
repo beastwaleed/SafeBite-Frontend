@@ -402,3 +402,54 @@ export interface AlternativesData {
   reasonCode?: string | null;
   alternatives: AlternativeRecommendationItem[];
 }
+
+// ─── RAG Assistant (POST /api/chat) ────────────────────────────────────
+export type ChatRole = "user" | "assistant";
+
+export interface ChatHistoryItem {
+  role: ChatRole;
+  content: string;
+}
+
+export type ChatCitationSourceType =
+  | "PRODUCT"
+  | "STUDY"
+  | "STANDARD"
+  | "HEALTH"
+  | "POLICY";
+
+export interface ChatCitation {
+  tag: string;
+  sourceType: ChatCitationSourceType;
+  title: string;
+  year: number | null;
+  doi: string | null;
+  url: string | null;
+}
+
+export type ChatResponseStatus =
+  | "OK"
+  | "Refused"
+  | "No Supporting Evidence Found"
+  | string;
+
+export interface ChatRequest {
+  message: string;
+  productId?: string;
+  history?: ChatHistoryItem[];
+}
+
+export interface ChatResponseData {
+  status: ChatResponseStatus;
+  answer: string;
+  citations: ChatCitation[];
+}
+
+// ─── Brand Logos (GET /api/brands) ─────────────────────────────────────
+export interface BrandLogoItem {
+  brand: string;
+  slug: string;
+  logoUrl: string;
+  mimeType: string;
+  sizeBytes: number;
+}

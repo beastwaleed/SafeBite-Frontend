@@ -14,12 +14,14 @@ import {
   Image,
 } from "react-native";
 import { StatusBar } from "expo-status-bar";
+import * as SecureStore from "expo-secure-store";
 import { useSafeAreaInsets } from "react-native-safe-area-context";
 import { Ionicons } from "@expo/vector-icons";
 import { useNavigation, useRoute, useFocusEffect, RouteProp } from "@react-navigation/native";
 import { NativeStackNavigationProp } from "@react-navigation/native-stack";
 import { AppStackParamList } from "../../types/navigation.types";
 import { COLORS, TYPOGRAPHY, SHADOWS } from "../../constants/theme";
+import { BrandLogoImage } from "../../components/common";
 import productsService from "../../api/products.service";
 import userService from "../../api/user.service";
 import recentViewStorage, { RecentlyViewedProduct } from "../../storage/recentViewStorage";
@@ -56,6 +58,39 @@ const getThumbnailColor = (str: string = "") => {
   const idx = Math.abs(hash) % CATEGORY_THUMBNAIL_COLORS.length;
   return CATEGORY_THUMBNAIL_COLORS[idx];
 };
+
+const DISMISSED_SEARCHES_KEY = "safebite_dismissed_recent_searches";
+
+async function getDismissedSearches(): Promise<Set<string>> {
+  try {
+    let raw: string | null = null;
+    if (Platform.OS === "web" && typeof window !== "undefined" && window.localStorage) {
+      raw = window.localStorage.getItem(DISMISSED_SEARCHES_KEY);
+    } else {
+      raw = await SecureStore.getItemAsync(DISMISSED_SEARCHES_KEY);
+    }
+    if (!raw) return new Set();
+    const parsed = JSON.parse(raw);
+    return Array.isArray(parsed)
+      ? new Set(parsed.map((s) => String(s).toLowerCase()))
+      : new Set();
+  } catch {
+    return new Set();
+  }
+}
+
+async function saveDismissedSearches(terms: Set<string>): Promise<void> {
+  try {
+    const serialized = JSON.stringify(Array.from(terms).slice(-50));
+    if (Platform.OS === "web" && typeof window !== "undefined" && window.localStorage) {
+      window.localStorage.setItem(DISMISSED_SEARCHES_KEY, serialized);
+      return;
+    }
+    await SecureStore.setItemAsync(DISMISSED_SEARCHES_KEY, serialized);
+  } catch {
+    // Non-blocking
+  }
+}
 
 export const SearchProductsScreen: React.FC = () => {
   const insets = useSafeAreaInsets();
@@ -144,11 +179,16 @@ export const SearchProductsScreen: React.FC = () => {
 
     try {
       const history = await userService.getHistory();
+      const dismissed = await getDismissedSearches();
       const rawSearches = history.searches || history.searchHistory || [];
       const queryList = rawSearches
         .map((item: any) => (typeof item === "string" ? item : item.query))
         .filter(Boolean);
-      const uniqueSearches = Array.from(new Set(queryList.map((s: string) => s.trim()))).slice(0, 8);
+      const uniqueSearches = Array.from(
+        new Set(queryList.map((s: string) => s.trim()))
+      )
+        .filter((s) => !dismissed.has(s.toLowerCase()))
+        .slice(0, 8);
       setRecentSearches(uniqueSearches);
 
       // Load recently viewed & searched products from local storage & backend
@@ -238,6 +278,11 @@ export const SearchProductsScreen: React.FC = () => {
 
         // Record search term in history if typed
         if (trimmed && trimmed.length >= 2) {
+          getDismissedSearches().then((dismissed) => {
+            if (dismissed.delete(trimmed.toLowerCase())) {
+              saveDismissedSearches(dismissed);
+            }
+          });
           userService.recordSearch(trimmed);
           setRecentSearches((prev) => {
             const filtered = prev.filter((s) => s.toLowerCase() !== trimmed.toLowerCase());
@@ -390,20 +435,30 @@ export const SearchProductsScreen: React.FC = () => {
   };
 
   /**
-   * Remove a single recent search chip
+   * Remove a single recent search chip (persisted across navigation)
    */
-  const handleRemoveRecentSearch = (term: string) => {
+  const handleRemoveRecentSearch = async (term: string) => {
     setRecentSearches((prev) => prev.filter((item) => item !== term));
+    const dismissed = await getDismissedSearches();
+    dismissed.add(term.toLowerCase());
+    await saveDismissedSearches(dismissed);
   };
 
   /**
    * Clear all recent searches and products
    */
-  const handleClearAllHistory = () => {
+  const handleClearAllHistory = async () => {
+    const dismissed = await getDismissedSearches();
+    recentSearches.forEach((term) => dismissed.add(term.toLowerCase()));
     setRecentSearches([]);
     setRecentProducts([]);
-    recentViewStorage.clearRecentlyViewed();
-    userService.clearHistory();
+    await saveDismissedSearches(dismissed);
+    await recentViewStorage.clearRecentlyViewed();
+    try {
+      await userService.clearHistory();
+    } catch {
+      // Non-blocking
+    }
   };
 
   /**
@@ -753,7 +808,7 @@ export const SearchProductsScreen: React.FC = () => {
       return (
         <FlatList
           data={products}
-          keyExtractor={(item) => item.id}
+          keyExtractor={(item, index) => `${item.id}-${index}`}
           keyboardShouldPersistTaps="always"
           contentContainerStyle={[styles.resultsContent, { paddingBottom: insets.bottom + 20 }]}
           ListHeaderComponent={
@@ -827,21 +882,31 @@ export const SearchProductsScreen: React.FC = () => {
             </View>
 
             <View style={styles.recentProductsList}>
-              {recentProducts.map((p) => {
+              {recentProducts.map((p, idx) => {
                 const thumbBg = getThumbnailColor(p.categoryName || p.name);
                 return (
                   <TouchableOpacity
-                    key={p.id}
+                    key={`${p.id}-${idx}`}
                     style={styles.recentProductCard}
                     onPress={() => handleOpenRecentProduct(p)}
                     activeOpacity={0.85}
                   >
-                    <View style={[styles.recentProductThumb, { backgroundColor: thumbBg }]}>
-                      {p.imageUrl ? (
-                        <Image source={{ uri: p.imageUrl }} style={styles.recentProductImage} resizeMode="contain" />
-                      ) : (
-                        <Ionicons name="cube-outline" size={22} color="#5A685D" />
-                      )}
+                    <View
+                      style={[
+                        styles.recentProductThumb,
+                        {
+                          backgroundColor: "#FFFFFF",
+                          borderWidth: 1,
+                          borderColor: "#E5ECE6",
+                        },
+                      ]}
+                    >
+                      <BrandLogoImage
+                        imageUrl={p.imageUrl}
+                        style={styles.recentProductImage}
+                        iconSize={22}
+                        iconColor="#5A685D"
+                      />
                     </View>
                     <View style={styles.recentProductInfo}>
                       <Text style={styles.recentProductBrand} numberOfLines={1}>
@@ -936,16 +1001,22 @@ export const SearchProductsScreen: React.FC = () => {
         activeOpacity={0.88}
       >
         {/* Left Thumbnail Box */}
-        <View style={[styles.productThumbnail, { backgroundColor: thumbnailBg }]}>
-          {item.imageUrl ? (
-            <Image
-              source={{ uri: item.imageUrl }}
-              style={styles.productThumbnailImage}
-              resizeMode="contain"
-            />
-          ) : (
-            <Ionicons name="cube-outline" size={28} color="#5A685D" />
-          )}
+        <View
+          style={[
+            styles.productThumbnail,
+            {
+              backgroundColor: "#FFFFFF",
+              borderWidth: 1,
+              borderColor: "#E5ECE6",
+            },
+          ]}
+        >
+          <BrandLogoImage
+            imageUrl={item.imageUrl}
+            style={styles.productThumbnailImage}
+            iconSize={28}
+            iconColor="#5A685D"
+          />
         </View>
 
         {/* Center Information Block */}

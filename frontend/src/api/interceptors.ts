@@ -45,7 +45,10 @@ export function setupInterceptors(client: AxiosInstance): void {
     async (error: AxiosError<ApiErrorResponse>) => {
       if (error.response?.status === 401) {
         const url = error.config?.url || "";
-        const isAuthAttempt = url.includes("/login") || url.includes("/signup");
+        const isAuthAttempt =
+          url.includes("/login") ||
+          url.includes("/signup") ||
+          url.includes("/logout");
 
         // Only auto-invalidate session if 401 happened on an authenticated endpoint
         if (!isAuthAttempt) {

@@ -19,14 +19,14 @@ export const AskAIPlaceholderScreen: React.FC = () => {
         </View>
 
         <SafeBiteCard style={styles.infoCard}>
-          <Text style={styles.infoTitle}>RAG & pgvector Grounding</Text>
+          <Text style={styles.infoTitle}>Evidence-Grounded Assistant</Text>
           <Text style={styles.infoBody}>
-            The AI assistant will leverage OpenAI GPT-4o-mini with Groq fallback, backed by
-            PostgreSQL pgvector embeddings of Pakistani food safety research papers.
+            The AI assistant answers your food safety questions using verified Pakistani
+            food safety research papers, regulatory standards, and product lab data.
           </Text>
           <Text style={styles.infoSubtext}>
-            In compliance with SRS V4 rules, all AI responses will be grounded in cited sources
-            and will never generate ungrounded medical diagnoses.
+            All AI responses are grounded in cited sources and will never generate
+            ungrounded medical diagnoses.
           </Text>
         </SafeBiteCard>
       </View>

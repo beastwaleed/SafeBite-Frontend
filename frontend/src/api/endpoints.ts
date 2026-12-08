@@ -75,6 +75,17 @@ export const ENDPOINTS = {
     BY_CATEGORY: (categoryId: string) => `/api/standards/categories/${categoryId}`,
     DETAIL: (id: string) => `/api/standards/${id}`,
   },
+
+  // RAG Assistant (Stage 6)
+  CHAT: {
+    ASK: "/api/chat",
+  },
+
+  // Brand Logos (Stage 6)
+  BRANDS: {
+    LIST: "/api/brands",
+    LOGO: (slug: string) => `/api/brands/${slug}/logo`,
+  },
 } as const;
 
 export default ENDPOINTS;
