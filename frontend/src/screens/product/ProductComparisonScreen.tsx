@@ -1,4 +1,4 @@
-import React, { useState, useEffect } from "react";
+import React, { useState, useEffect, useMemo } from "react";
 import {
   StyleSheet,
   View,
@@ -7,6 +7,10 @@ import {
   TouchableOpacity,
   Platform,
   ActivityIndicator,
+  Modal,
+  FlatList,
+  TextInput,
+  Pressable,
 } from "react-native";
 import { StatusBar } from "expo-status-bar";
 import { useSafeAreaInsets } from "react-native-safe-area-context";
@@ -17,7 +21,15 @@ import { AppStackParamList } from "../../types/navigation.types";
 import { COLORS, TYPOGRAPHY, SHADOWS } from "../../constants/theme";
 import { BrandLogoImage } from "../../components/common";
 import productsService from "../../api/products.service";
-import { ProductDetail, SafetyReportData } from "../../types/api.types";
+import {
+  ProductDetail,
+  ProductListItem,
+  SafetyReportData,
+} from "../../types/api.types";
+import {
+  detectProductSubType,
+  isRelatedComparisonProduct,
+} from "../../utils/productTypeMatcher";
 
 type CompareNavProp = NativeStackNavigationProp<AppStackParamList, "ProductComparison">;
 type CompareRouteProp = RouteProp<AppStackParamList, "ProductComparison">;
@@ -34,6 +46,14 @@ export const ProductComparisonScreen: React.FC = () => {
   const [safetyB, setSafetyB] = useState<SafetyReportData | null>(null);
   const [isLoading, setIsLoading] = useState<boolean>(true);
   const [isError, setIsError] = useState<boolean>(false);
+
+  // Category-locked Product Picker Modal state
+  const [pickerVisible, setPickerVisible] = useState(false);
+  const [pickerSlot, setPickerSlot] = useState<"A" | "B">("B");
+  const [pickerCategoryName, setPickerCategoryName] = useState<string>("");
+  const [pickerProducts, setPickerProducts] = useState<ProductListItem[]>([]);
+  const [pickerLoading, setPickerLoading] = useState(false);
+  const [pickerSearch, setPickerSearch] = useState("");
 
   const topInset = Math.max(
     insets.top,
@@ -92,6 +112,74 @@ export const ProductComparisonScreen: React.FC = () => {
       setSafetyB(null);
     }
   };
+
+  const openProductPicker = async (slot: "A" | "B") => {
+    const anchorProduct = slot === "A" ? productB || productA : productA || productB;
+    const otherProduct = slot === "A" ? productB : productA;
+    const categoryId = anchorProduct?.category?.id;
+    const subType = detectProductSubType(anchorProduct?.name);
+    const categoryName = subType?.label || anchorProduct?.category?.name || "";
+
+    setPickerSlot(slot);
+    setPickerCategoryName(categoryName);
+    setPickerSearch("");
+    setPickerVisible(true);
+    setPickerLoading(true);
+
+    try {
+      const res = await productsService.getProducts({
+        ...(categoryId ? { categoryId } : {}),
+        limit: 80,
+        page: 1,
+      });
+      const list = (res.data || []).filter(
+        (p) =>
+          p.id !== otherProduct?.id &&
+          (!anchorProduct ||
+            isRelatedComparisonProduct(anchorProduct.name, p.name))
+      );
+      setPickerProducts(list);
+    } catch {
+      setPickerProducts([]);
+    } finally {
+      setPickerLoading(false);
+    }
+  };
+
+  const handleSelectPickerProduct = async (selected: ProductListItem) => {
+    setPickerVisible(false);
+    setIsLoading(true);
+    try {
+      const detail = await productsService.getProductById(selected.id);
+      let safety: SafetyReportData | null = null;
+      try {
+        safety = await productsService.getSafetyReport(selected.id);
+      } catch {
+        safety = null;
+      }
+
+      if (pickerSlot === "A") {
+        setProductA(detail);
+        setSafetyA(safety);
+      } else {
+        setProductB(detail);
+        setSafetyB(safety);
+      }
+    } catch {
+      // Keep existing state on transient error
+    } finally {
+      setIsLoading(false);
+    }
+  };
+
+  const filteredPickerProducts = useMemo(() => {
+    const q = pickerSearch.trim().toLowerCase();
+    if (!q) return pickerProducts;
+    return pickerProducts.filter((p) => {
+      const text = `${p.name} ${p.brand || ""}`.toLowerCase();
+      return text.includes(q);
+    });
+  }, [pickerProducts, pickerSearch]);
 
   if (isLoading) {
     return (
@@ -196,7 +284,7 @@ export const ProductComparisonScreen: React.FC = () => {
             </Text>
             <TouchableOpacity
               style={styles.addProductBtn}
-              onPress={() => navigation.navigate("Search")}
+              onPress={() => openProductPicker(productA ? "B" : "A")}
               activeOpacity={0.88}
             >
               <Ionicons name="add" size={18} color="#FFFFFF" style={{ marginRight: 6 }} />
@@ -245,7 +333,7 @@ export const ProductComparisonScreen: React.FC = () => {
                 <View style={styles.cardActionsRow}>
                   <TouchableOpacity
                     style={styles.cardActionBtn}
-                    onPress={() => navigation.navigate("Search")}
+                    onPress={() => openProductPicker("A")}
                   >
                     <Text style={styles.cardActionBtnText}>Replace</Text>
                   </TouchableOpacity>
@@ -299,7 +387,7 @@ export const ProductComparisonScreen: React.FC = () => {
                 <View style={styles.cardActionsRow}>
                   <TouchableOpacity
                     style={styles.cardActionBtn}
-                    onPress={() => navigation.navigate("Search")}
+                    onPress={() => openProductPicker("B")}
                   >
                     <Text style={styles.cardActionBtnText}>Replace</Text>
                   </TouchableOpacity>
@@ -336,6 +424,123 @@ export const ProductComparisonScreen: React.FC = () => {
           </View>
         )}
       </ScrollView>
+
+      {/* Category-Locked Product Picker Modal */}
+      <Modal
+        visible={pickerVisible}
+        animationType="fade"
+        transparent
+        statusBarTranslucent
+        onRequestClose={() => setPickerVisible(false)}
+      >
+        <View style={styles.pickerBackdrop}>
+          <Pressable
+            style={StyleSheet.absoluteFill}
+            onPress={() => setPickerVisible(false)}
+          />
+          <View
+            style={[
+              styles.pickerSheet,
+              { paddingBottom: Math.max(insets.bottom, 16) },
+            ]}
+          >
+            <View style={styles.pickerHandle} />
+            <View style={styles.pickerHeader}>
+              <View style={{ flex: 1, marginRight: 10 }}>
+                <Text style={styles.pickerTitle}>
+                  Select Product {pickerSlot}
+                </Text>
+                <Text style={styles.pickerSubtitle} numberOfLines={1}>
+                  {pickerCategoryName
+                    ? `Category: ${pickerCategoryName}`
+                    : "Choose any product to start comparison"}
+                </Text>
+              </View>
+              <TouchableOpacity
+                style={styles.pickerCloseBtn}
+                onPress={() => setPickerVisible(false)}
+              >
+                <Ionicons name="close" size={20} color="#0F172A" />
+              </TouchableOpacity>
+            </View>
+
+            <View style={styles.pickerSearchBox}>
+              <Ionicons name="search-outline" size={16} color="#64748B" />
+              <TextInput
+                style={styles.pickerSearchInput}
+                value={pickerSearch}
+                onChangeText={setPickerSearch}
+                placeholder={
+                  pickerCategoryName
+                    ? `Search in ${pickerCategoryName}...`
+                    : "Search products..."
+                }
+                placeholderTextColor="#94A3B8"
+              />
+              {pickerSearch.length > 0 && (
+                <TouchableOpacity onPress={() => setPickerSearch("")}>
+                  <Ionicons name="close-circle" size={16} color="#94A3B8" />
+                </TouchableOpacity>
+              )}
+            </View>
+
+            {pickerLoading ? (
+              <View style={styles.pickerCenter}>
+                <ActivityIndicator size="small" color="#085F2D" />
+                <Text style={styles.pickerEmptyText}>
+                  Loading related products...
+                </Text>
+              </View>
+            ) : filteredPickerProducts.length === 0 ? (
+              <View style={styles.pickerCenter}>
+                <Ionicons name="cube-outline" size={32} color="#94A3B8" />
+                <Text style={styles.pickerEmptyText}>
+                  No other products found in this category.
+                </Text>
+              </View>
+            ) : (
+              <FlatList
+                data={filteredPickerProducts}
+                keyExtractor={(item) => item.id}
+                showsVerticalScrollIndicator={false}
+                contentContainerStyle={styles.pickerList}
+                renderItem={({ item }) => (
+                  <TouchableOpacity
+                    style={styles.pickerItemCard}
+                    onPress={() => handleSelectPickerProduct(item)}
+                    activeOpacity={0.78}
+                  >
+                    <View style={styles.pickerItemThumb}>
+                      <BrandLogoImage
+                        imageUrl={item.imageUrl}
+                        style={styles.pickerItemLogo}
+                        iconSize={22}
+                        iconColor="#085F2D"
+                      />
+                    </View>
+                    <View style={styles.pickerItemInfo}>
+                      <Text style={styles.pickerItemName} numberOfLines={1}>
+                        {item.name}
+                      </Text>
+                      <Text style={styles.pickerItemBrand} numberOfLines={1}>
+                        {item.brand || "Unbranded"}
+                      </Text>
+                    </View>
+                    {item.latestAnalysis?.grade && (
+                      <View style={styles.pickerGradePill}>
+                        <Text style={styles.pickerGradeText}>
+                          Grade {item.latestAnalysis.grade}
+                        </Text>
+                      </View>
+                    )}
+                    <Ionicons name="chevron-forward" size={16} color="#94A3B8" />
+                  </TouchableOpacity>
+                )}
+              />
+            )}
+          </View>
+        </View>
+      </Modal>
     </View>
   );
 
@@ -736,6 +941,139 @@ const styles = StyleSheet.create({
     fontFamily: TYPOGRAPHY.fontFamily.primarySemiBold,
     fontSize: 13,
     color: "#FFFFFF",
+  },
+  pickerBackdrop: {
+    flex: 1,
+    backgroundColor: "rgba(0, 0, 0, 0.45)",
+    justifyContent: "flex-end",
+  },
+  pickerSheet: {
+    backgroundColor: "#FFFFFF",
+    borderTopLeftRadius: 20,
+    borderTopRightRadius: 20,
+    maxHeight: "80%",
+    paddingTop: 10,
+    paddingHorizontal: 16,
+  },
+  pickerHandle: {
+    width: 40,
+    height: 4,
+    borderRadius: 2,
+    backgroundColor: "#CBD5E1",
+    alignSelf: "center",
+    marginBottom: 12,
+  },
+  pickerHeader: {
+    flexDirection: "row",
+    alignItems: "center",
+    justifyContent: "space-between",
+    paddingBottom: 12,
+    borderBottomWidth: 1,
+    borderBottomColor: "#E2E8F0",
+  },
+  pickerTitle: {
+    fontFamily: TYPOGRAPHY.fontFamily.primaryBold,
+    fontSize: 17,
+    color: "#0F172A",
+  },
+  pickerSubtitle: {
+    fontFamily: TYPOGRAPHY.fontFamily.primaryMedium,
+    fontSize: 12,
+    color: "#085F2D",
+    marginTop: 2,
+  },
+  pickerCloseBtn: {
+    width: 32,
+    height: 32,
+    borderRadius: 16,
+    backgroundColor: "#F1F5F9",
+    alignItems: "center",
+    justifyContent: "center",
+  },
+  pickerSearchBox: {
+    flexDirection: "row",
+    alignItems: "center",
+    gap: 8,
+    backgroundColor: "#F8FAFC",
+    borderWidth: 1,
+    borderColor: "#E2E8F0",
+    borderRadius: 12,
+    paddingHorizontal: 12,
+    paddingVertical: Platform.OS === "ios" ? 10 : 7,
+    marginTop: 12,
+  },
+  pickerSearchInput: {
+    flex: 1,
+    fontFamily: TYPOGRAPHY.fontFamily.primary,
+    fontSize: 14,
+    color: "#0F172A",
+    paddingVertical: 0,
+  },
+  pickerCenter: {
+    alignItems: "center",
+    justifyContent: "center",
+    paddingVertical: 40,
+    gap: 10,
+  },
+  pickerEmptyText: {
+    fontFamily: TYPOGRAPHY.fontFamily.primary,
+    fontSize: 13,
+    color: "#64748B",
+  },
+  pickerList: {
+    paddingVertical: 12,
+    gap: 8,
+  },
+  pickerItemCard: {
+    flexDirection: "row",
+    alignItems: "center",
+    gap: 10,
+    backgroundColor: "#FFFFFF",
+    borderWidth: 1,
+    borderColor: "#E2E8F0",
+    borderRadius: 12,
+    paddingHorizontal: 12,
+    paddingVertical: 10,
+  },
+  pickerItemThumb: {
+    width: 40,
+    height: 40,
+    borderRadius: 8,
+    backgroundColor: "#FFFFFF",
+    borderWidth: 1,
+    borderColor: "#E5ECE6",
+    alignItems: "center",
+    justifyContent: "center",
+    overflow: "hidden",
+  },
+  pickerItemLogo: {
+    width: 32,
+    height: 32,
+  },
+  pickerItemInfo: {
+    flex: 1,
+    minWidth: 0,
+  },
+  pickerItemName: {
+    fontFamily: TYPOGRAPHY.fontFamily.primarySemiBold,
+    fontSize: 14,
+    color: "#0F172A",
+  },
+  pickerItemBrand: {
+    fontFamily: TYPOGRAPHY.fontFamily.primary,
+    fontSize: 12,
+    color: "#64748B",
+  },
+  pickerGradePill: {
+    backgroundColor: "#E5F2E9",
+    paddingHorizontal: 8,
+    paddingVertical: 3,
+    borderRadius: 9999,
+  },
+  pickerGradeText: {
+    fontFamily: TYPOGRAPHY.fontFamily.scientificSemiBold,
+    fontSize: 10,
+    color: "#085F2D",
   },
 });
 

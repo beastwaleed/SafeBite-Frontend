@@ -13,7 +13,24 @@ export const chatService = {
    */
   async ask(payload: ChatRequest): Promise<ChatResponseData> {
     const trimmedMessage = payload.message.trim();
-    const trimmedHistory = payload.history ? payload.history.slice(-6) : undefined;
+    // Only forward prior user turns (or omit assistant turns when productId is set)
+    // so the backend LLM answers the new question fresh instead of echoing prior replies.
+    const trimmedHistory = payload.history
+      ? payload.history
+          .filter((turn) => (payload.productId ? turn.role === "user" : true))
+          .slice(-3)
+          .map((turn) => {
+            const clean = turn.content.replace(/\[SRC:[^\]]+\]/g, "").trim();
+            const maxLen = turn.role === "assistant" ? 160 : 240;
+            return {
+              role: turn.role,
+              content:
+                clean.length > maxLen
+                  ? `${clean.slice(0, maxLen).trim()}...`
+                  : clean,
+            };
+          })
+      : undefined;
 
     const body: ChatRequest = {
       message: trimmedMessage,

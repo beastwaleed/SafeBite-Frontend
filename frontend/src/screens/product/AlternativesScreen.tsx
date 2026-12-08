@@ -19,6 +19,7 @@ import { COLORS, TYPOGRAPHY, SHADOWS } from "../../constants/theme";
 import { BrandLogoImage } from "../../components/common";
 import productsService from "../../api/products.service";
 import { ProductDetail, AlternativesData, AlternativeRecommendationItem } from "../../types/api.types";
+import { isRelatedComparisonProduct } from "../../utils/productTypeMatcher";
 
 type AlternativesNavProp = NativeStackNavigationProp<AppStackParamList, "Alternatives">;
 type AlternativesRouteProp = RouteProp<AppStackParamList, "Alternatives">;
@@ -76,8 +77,9 @@ export const AlternativesScreen: React.FC = () => {
     setIsError(false);
     try {
       // 1. Fetch Source Product
+      let prod: ProductDetail | null = null;
       try {
-        const prod = await productsService.getProductById(productId);
+        prod = await productsService.getProductById(productId);
         setSourceProduct(prod);
       } catch {
         // Non-blocking if alternatives endpoint succeeds
@@ -85,7 +87,54 @@ export const AlternativesScreen: React.FC = () => {
 
       // 2. Fetch Alternatives from backend (FR-08)
       const data = await productsService.getAlternatives(productId);
-      setAlternativesData(data);
+      const rawAlts = data.alternatives || [];
+
+      // Filter out unrelated food sub-types from the same broad category
+      // (e.g. don't show Chilli Garlic Sauce or Fruit Cocktail when comparing Jam)
+      let relatedAlts: AlternativeRecommendationItem[] = prod
+        ? rawAlts.filter((cand) =>
+            isRelatedComparisonProduct(prod?.name, cand.productName)
+          )
+        : rawAlts;
+
+      // If strict sub-type filtering leaves fewer than 2 items, supplement with
+      // other same-category products of the exact same sub-type
+      if (prod?.category?.id && relatedAlts.length < 2) {
+        try {
+          const catRes = await productsService.getProducts({
+            category: prod.category.id,
+            limit: 80,
+            page: 1,
+          });
+          const seenIds = new Set(relatedAlts.map((a) => a.productId));
+          const extraSameType: AlternativeRecommendationItem[] = (catRes.data || [])
+            .filter(
+              (p) =>
+                p.id !== productId &&
+                !seenIds.has(p.id) &&
+                isRelatedComparisonProduct(prod?.name, p.name)
+            )
+            .map((p) => ({
+              productId: p.id,
+              productName: p.name,
+              brand: p.brand || "Unbranded",
+              imageUrl: p.imageUrl || null,
+              grade: p.latestAnalysis?.grade || null,
+              cci: p.latestAnalysis?.cci ?? null,
+              maxClr: p.latestAnalysis?.maxClr ?? null,
+              comparisonNote:
+                "Same product type in this category available for side-by-side comparison.",
+            }));
+          relatedAlts = [...relatedAlts, ...extraSameType];
+        } catch {
+          // Non-blocking
+        }
+      }
+
+      setAlternativesData({
+        ...data,
+        alternatives: relatedAlts,
+      });
     } catch (err: any) {
       if (err.message && err.message.toLowerCase().includes("network")) {
         setIsOffline(true);

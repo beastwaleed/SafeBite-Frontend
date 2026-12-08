@@ -45,6 +45,8 @@ interface ChatMessage {
   status?: ChatResponseStatus;
   citations?: ChatCitation[];
   isError?: boolean;
+  isClarification?: boolean;
+  followUpSuggestions?: string[];
   retryPrompt?: string;
   createdAt: number;
 }
@@ -104,6 +106,105 @@ const SOURCE_TYPE_META: Record<
     icon: "information-circle-outline",
   },
 };
+
+const CONTAMINANT_KEYWORDS = new Set([
+  "lead", "pb", "cadmium", "cd", "arsenic", "as", "mercury", "hg",
+  "chromium", "cr", "nickel", "ni", "copper", "cu", "cobalt", "co",
+  "zinc", "zn", "iron", "fe", "manganese", "mn", "metal", "metals",
+  "heavy", "aflatoxin", "pesticide", "contaminant", "contaminants", "toxin",
+]);
+
+const HEALTH_KEYWORDS = new Set([
+  "pregnancy", "pregnant", "infant", "baby", "child", "children",
+  "kidney", "kidneys", "hypertension", "bp", "diabetes", "diabetic",
+  "heart", "elderly", "allergy", "celiac", "safe", "safety", "eat", "consume",
+]);
+
+const GREETING_KEYWORDS = new Set([
+  "hi", "hello", "hey", "help", "info", "details", "test", "ok", "okay", "yes", "no",
+]);
+
+function buildSmartClarification(
+  cleanWord: string,
+  focusLabel: string
+): { prompt: string; suggestions: string[] } {
+  const lower = cleanWord.toLowerCase();
+
+  if (GREETING_KEYWORDS.has(lower)) {
+    return {
+      prompt: focusLabel
+        ? `I'm ready to help with **${focusLabel}**. Pick a question below or type what you'd like to check:`
+        : `Hi! Tell me what you'd like to check about food safety, or pick a question below:`,
+      suggestions: focusLabel
+        ? [
+          `What contaminants were tested in ${focusLabel}?`,
+          `Why did ${focusLabel} receive its current safety grade?`,
+          `What are safer alternatives to ${focusLabel}?`,
+        ]
+        : [
+          "What heavy metals are commonly tested in packaged foods in Pakistan?",
+          "Compare PSQCA and Codex limits for lead and cadmium.",
+          "Which contaminants are most concerning during pregnancy?",
+        ],
+    };
+  }
+
+  if (CONTAMINANT_KEYWORDS.has(lower)) {
+    return {
+      prompt: focusLabel
+        ? `What would you like to know about **${cleanWord}** in **${focusLabel}**?`
+        : `What would you like to know about **${cleanWord}**? Pick a question below:`,
+      suggestions: focusLabel
+        ? [
+          `What ${cleanWord} levels were found in ${focusLabel}?`,
+          `Does ${focusLabel} exceed PSQCA or Codex limits for ${cleanWord}?`,
+          `What are the health risks of ${cleanWord} exposure?`,
+        ]
+        : [
+          `Which packaged foods in Pakistan have high ${cleanWord} levels?`,
+          `What are the PSQCA and Codex safety limits for ${cleanWord}?`,
+          `Why is ${cleanWord} in food a concern for children or pregnancy?`,
+        ],
+    };
+  }
+
+  if (HEALTH_KEYWORDS.has(lower)) {
+    return {
+      prompt: focusLabel
+        ? `What would you like to check about **${focusLabel}** regarding **${cleanWord}**?`
+        : `What would you like to know about food safety for **${cleanWord}**?`,
+      suggestions: focusLabel
+        ? [
+          `Is ${focusLabel} safe for someone with ${cleanWord} concerns?`,
+          `Which contaminants in ${focusLabel} affect ${cleanWord}?`,
+          `Are there safer alternatives to ${focusLabel}?`,
+        ]
+        : [
+          `Which packaged foods should be avoided for ${cleanWord}?`,
+          `What food contaminants are most risky for ${cleanWord}?`,
+          `How does SafeBite evaluate food safety for ${cleanWord}?`,
+        ],
+    };
+  }
+
+  // Product / food category word (e.g. "jam", "milk", "dairy", "bread", "chips")
+  return {
+    prompt: focusLabel
+      ? `Your message **"${cleanWord}"** is a bit brief. What would you like to check about **${focusLabel}**?`
+      : `Could you share a bit more detail? What would you like to know about **${cleanWord}**?`,
+    suggestions: focusLabel
+      ? [
+        `What heavy metals were tested in ${focusLabel}?`,
+        `Why did ${focusLabel} receive its current safety grade?`,
+        `What are safer alternatives to ${focusLabel}?`,
+      ]
+      : [
+        `What contaminants have been tested in packaged ${cleanWord} in Pakistan?`,
+        `Which ${cleanWord} brands have the safest lab results?`,
+        `What are the PSQCA or Codex regulatory limits for ${cleanWord}?`,
+      ],
+  };
+}
 
 export const AskAIScreen: React.FC = () => {
   const insets = useSafeAreaInsets();
@@ -186,10 +287,15 @@ export const AskAIScreen: React.FC = () => {
     return () => clearInterval(interval);
   }, [isSending]);
 
-  // Sync product context when navigated from ProductDetailScreen
+  // Sync product context when navigated from ProductDetailScreen 
   useEffect(() => {
     const params = route.params;
     if (params?.productId) {
+      if (activeProduct?.id && activeProduct.id !== params.productId) {
+        setSessionId(`chat-${Date.now()}`);
+        setMessages([]);
+        setExpandedCitations({});
+      }
       setActiveProduct({
         id: params.productId,
         name: params.productName,
@@ -199,7 +305,7 @@ export const AskAIScreen: React.FC = () => {
     if (params?.initialPrompt) {
       setInputText(params.initialPrompt);
     }
-  }, [route.params]);
+  }, [route.params, activeProduct?.id]);
 
   const scrollToBottom = useCallback(() => {
     setTimeout(() => {
@@ -226,10 +332,10 @@ export const AskAIScreen: React.FC = () => {
         createdAt: Date.now(),
       };
 
-      // Build up to 6 recent valid turns for RAG conversation memory
+      // Build up to 4 recent valid turns for RAG conversation memory
       const historyPayload: ChatHistoryItem[] = messages
-        .filter((m) => !m.isError)
-        .slice(-6)
+        .filter((m) => !m.isError && !m.isClarification)
+        .slice(-4)
         .map((m) => ({
           role: m.role,
           content: m.content,
@@ -241,6 +347,31 @@ export const AskAIScreen: React.FC = () => {
         setInputText("");
       }
       Keyboard.dismiss();
+
+      // Guard against ambiguous single-word inputs (e.g. "milk", "dairy", "hi")
+      const words = text.split(/\s+/).filter(Boolean);
+      const isBarcode = /^\d{8,14}$/.test(text);
+      if (words.length === 1 && !isBarcode) {
+        const cleanWord = text.replace(/[?!.,]+$/g, "");
+        const focusLabel = activeProduct
+          ? [activeProduct.brand, activeProduct.name].filter(Boolean).join(" ") ||
+          activeProduct.id
+          : "";
+        const smart = buildSmartClarification(cleanWord, focusLabel);
+        const clarificationMsg: ChatMessage = {
+          id: `clarify-${Date.now()}`,
+          role: "assistant",
+          isClarification: true,
+          content: smart.prompt,
+          followUpSuggestions: smart.suggestions,
+          createdAt: Date.now(),
+        };
+        const updatedWithClarify = [...updatedWithUser, clarificationMsg];
+        setMessages(updatedWithClarify);
+        scrollToBottom();
+        return;
+      }
+
       setIsSending(true);
       scrollToBottom();
       persistSession(sessionId, updatedWithUser, activeProduct);
@@ -500,6 +631,27 @@ export const AskAIScreen: React.FC = () => {
           {renderStatusBadge(item.status)}
 
           <FormattedAnswer content={item.content} isError={item.isError} />
+
+          {item.followUpSuggestions && item.followUpSuggestions.length > 0 && (
+            <View style={styles.clarifyChipsContainer}>
+              {item.followUpSuggestions.map((suggestion, sIdx) => (
+                <TouchableOpacity
+                  key={`clarify-opt-${sIdx}`}
+                  style={styles.clarifyChip}
+                  onPress={() => handleSend(suggestion)}
+                  disabled={isSending}
+                  activeOpacity={0.75}
+                >
+                  <Text style={styles.clarifyChipText}>{suggestion}</Text>
+                  <Ionicons
+                    name="arrow-forward-circle-outline"
+                    size={16}
+                    color={COLORS.primary}
+                  />
+                </TouchableOpacity>
+              ))}
+            </View>
+          )}
 
           {item.isError && item.retryPrompt && (
             <TouchableOpacity
@@ -920,8 +1072,8 @@ export const AskAIScreen: React.FC = () => {
                   const isActive = item.id === sessionId && messages.length > 0;
                   const productBadge = item.productContext
                     ? [item.productContext.brand, item.productContext.name]
-                        .filter(Boolean)
-                        .join(" ")
+                      .filter(Boolean)
+                      .join(" ")
                     : null;
 
                   return (
@@ -1250,6 +1402,29 @@ const styles = StyleSheet.create({
     fontFamily: TYPOGRAPHY.fontFamily.primarySemiBold,
     fontSize: TYPOGRAPHY.fontSize.xs,
     color: COLORS.error,
+  },
+  clarifyChipsContainer: {
+    marginTop: SPACING.sm + 2,
+    gap: SPACING.xs + 4,
+  },
+  clarifyChip: {
+    flexDirection: "row",
+    alignItems: "center",
+    justifyContent: "space-between",
+    gap: SPACING.sm,
+    backgroundColor: COLORS.surfaceGreenSubtle,
+    borderWidth: 1,
+    borderColor: "#CBE3D2",
+    borderRadius: RADIUS.md,
+    paddingHorizontal: SPACING.sm + 4,
+    paddingVertical: SPACING.sm + 1,
+  },
+  clarifyChipText: {
+    flex: 1,
+    fontFamily: TYPOGRAPHY.fontFamily.primaryMedium,
+    fontSize: TYPOGRAPHY.fontSize.xs + 1,
+    lineHeight: TYPOGRAPHY.lineHeight.xs + 2,
+    color: COLORS.primaryDark,
   },
   statusBanner: {
     flexDirection: "row",
