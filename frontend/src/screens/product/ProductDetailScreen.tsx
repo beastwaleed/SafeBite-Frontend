@@ -17,6 +17,7 @@ import { useNavigation, useRoute, RouteProp } from "@react-navigation/native";
 import { NativeStackNavigationProp } from "@react-navigation/native-stack";
 import { AppStackParamList } from "../../types/navigation.types";
 import { COLORS, TYPOGRAPHY, SPACING, RADIUS, SHADOWS } from "../../constants/theme";
+import { FEATURES } from "../../config/features";
 import { BrandLogoImage } from "../../components/common";
 import productsService from "../../api/products.service";
 import userService from "../../api/user.service";
@@ -121,21 +122,23 @@ export const ProductDetailScreen: React.FC = () => {
       }
 
       // 3. Check if saved in favorites & watchlist
-      try {
-        const [favs, watch] = await Promise.all([
-          userService.getFavorites().catch(() => []),
-          userService.getWatchlist().catch(() => []),
-        ]);
-        const isFav = (favs || []).some(
-          (f: any) => f.productId === productId || f.product?.id === productId
-        );
-        const isWatch = (watch || []).some(
-          (w: any) => w.productId === productId || w.product?.id === productId
-        );
-        setIsSaved(isFav);
-        setIsWatchlisted(isWatch);
-      } catch {
-        // Non-blocking
+      if (FEATURES.ENABLE_SAVED_WATCHLIST) {
+        try {
+          const [favs, watch] = await Promise.all([
+            userService.getFavorites().catch(() => []),
+            userService.getWatchlist().catch(() => []),
+          ]);
+          const isFav = (favs || []).some(
+            (f: any) => f.productId === productId || f.product?.id === productId
+          );
+          const isWatch = (watch || []).some(
+            (w: any) => w.productId === productId || w.product?.id === productId
+          );
+          setIsSaved(isFav);
+          setIsWatchlisted(isWatch);
+        } catch {
+          // Non-blocking
+        }
       }
 
       // 4. Compute Personalized Health Safety Assessment
@@ -383,31 +386,35 @@ export const ProductDetailScreen: React.FC = () => {
         <Text style={styles.headerTitle}>Product details</Text>
 
         <View style={styles.headerRightActions}>
-          <TouchableOpacity
-            style={styles.headerIconButton}
-            onPress={handleToggleWatchlist}
-            hitSlop={{ top: 10, bottom: 10, left: 10, right: 10 }}
-            activeOpacity={0.7}
-          >
-            <Ionicons
-              name={isWatchlisted ? "eye" : "eye-outline"}
-              size={22}
-              color={isWatchlisted ? "#D97706" : "#5A685D"}
-            />
-          </TouchableOpacity>
+          {FEATURES.ENABLE_SAVED_WATCHLIST && (
+            <>
+              <TouchableOpacity
+                style={styles.headerIconButton}
+                onPress={handleToggleWatchlist}
+                hitSlop={{ top: 10, bottom: 10, left: 10, right: 10 }}
+                activeOpacity={0.7}
+              >
+                <Ionicons
+                  name={isWatchlisted ? "eye" : "eye-outline"}
+                  size={22}
+                  color={isWatchlisted ? "#D97706" : "#5A685D"}
+                />
+              </TouchableOpacity>
 
-          <TouchableOpacity
-            style={styles.headerIconButton}
-            onPress={handleToggleSave}
-            hitSlop={{ top: 10, bottom: 10, left: 10, right: 10 }}
-            activeOpacity={0.7}
-          >
-            <Ionicons
-              name={isSaved ? "bookmark" : "bookmark-outline"}
-              size={22}
-              color={isSaved ? COLORS.primary : "#5A685D"}
-            />
-          </TouchableOpacity>
+              <TouchableOpacity
+                style={styles.headerIconButton}
+                onPress={handleToggleSave}
+                hitSlop={{ top: 10, bottom: 10, left: 10, right: 10 }}
+                activeOpacity={0.7}
+              >
+                <Ionicons
+                  name={isSaved ? "bookmark" : "bookmark-outline"}
+                  size={22}
+                  color={isSaved ? COLORS.primary : "#5A685D"}
+                />
+              </TouchableOpacity>
+            </>
+          )}
         </View>
       </View>
 
@@ -751,39 +758,42 @@ export const ProductDetailScreen: React.FC = () => {
             <Text style={styles.actionIconText}>Ask AI</Text>
           </TouchableOpacity>
 
-          {/* Save / Favorite */}
-          <TouchableOpacity
-            style={styles.actionIconButton}
-            onPress={handleToggleSave}
-            activeOpacity={0.8}
-          >
-            <Ionicons
-              name={isSaved ? "bookmark" : "bookmark-outline"}
-              size={20}
-              color={isSaved ? COLORS.primary : "#085F2D"}
-              style={{ marginBottom: 4 }}
-            />
-            <Text style={[styles.actionIconText, isSaved && { color: COLORS.primary }]}>
-              {isSaved ? "Saved" : "Save"}
-            </Text>
-          </TouchableOpacity>
+          {/* Save / Favorite & Watchlist */}
+          {FEATURES.ENABLE_SAVED_WATCHLIST && (
+            <>
+              <TouchableOpacity
+                style={styles.actionIconButton}
+                onPress={handleToggleSave}
+                activeOpacity={0.8}
+              >
+                <Ionicons
+                  name={isSaved ? "bookmark" : "bookmark-outline"}
+                  size={20}
+                  color={isSaved ? COLORS.primary : "#085F2D"}
+                  style={{ marginBottom: 4 }}
+                />
+                <Text style={[styles.actionIconText, isSaved && { color: COLORS.primary }]}>
+                  {isSaved ? "Saved" : "Save"}
+                </Text>
+              </TouchableOpacity>
 
-          {/* Watchlist */}
-          <TouchableOpacity
-            style={styles.actionIconButton}
-            onPress={handleToggleWatchlist}
-            activeOpacity={0.8}
-          >
-            <Ionicons
-              name={isWatchlisted ? "eye" : "eye-outline"}
-              size={20}
-              color={isWatchlisted ? "#D97706" : "#085F2D"}
-              style={{ marginBottom: 4 }}
-            />
-            <Text style={[styles.actionIconText, isWatchlisted && { color: "#D97706" }]}>
-              {isWatchlisted ? "Watching" : "Watch"}
-            </Text>
-          </TouchableOpacity>
+              <TouchableOpacity
+                style={styles.actionIconButton}
+                onPress={handleToggleWatchlist}
+                activeOpacity={0.8}
+              >
+                <Ionicons
+                  name={isWatchlisted ? "eye" : "eye-outline"}
+                  size={20}
+                  color={isWatchlisted ? "#D97706" : "#085F2D"}
+                  style={{ marginBottom: 4 }}
+                />
+                <Text style={[styles.actionIconText, isWatchlisted && { color: "#D97706" }]}>
+                  {isWatchlisted ? "Watching" : "Watch"}
+                </Text>
+              </TouchableOpacity>
+            </>
+          )}
         </View>
 
         {/* Bottom Link Card: "View research sources >" (Page 22) */}

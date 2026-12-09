@@ -17,6 +17,7 @@ import { BottomTabNavigationProp } from "@react-navigation/bottom-tabs";
 import { NativeStackNavigationProp } from "@react-navigation/native-stack";
 import { AppTabParamList, AppStackParamList } from "../../types/navigation.types";
 import { COLORS, TYPOGRAPHY, SPACING, RADIUS, SHADOWS } from "../../constants/theme";
+import { FEATURES } from "../../config/features";
 import { BrandLogoImage } from "../../components/common";
 import recentViewStorage, { RecentlyViewedProduct } from "../../storage/recentViewStorage";
 import userService from "../../api/user.service";
@@ -202,55 +203,57 @@ export const HomeDashboardScreen: React.FC<HomeDashboardScreenProps> = ({ naviga
         )}
 
         {/* Search Products Input Bar with Suggestions */}
-        <View style={styles.homeSearchWrapper}>
-          <View style={styles.searchBar}>
-            <Ionicons
-              name="search-outline"
-              size={20}
-              color={COLORS.primaryDark}
-              style={styles.searchIcon}
-            />
-            <TextInput
-              value={searchQuery}
-              onChangeText={handleQueryChange}
-              onFocus={() => setIsInputFocused(true)}
-              placeholder="Search products"
-              placeholderTextColor="#7A8C7F"
-              style={styles.searchInput}
-              returnKeyType="search"
-              onSubmitEditing={() => {
-                setIsInputFocused(false);
-                setSuggestions([]);
-                navigation.navigate("Search", { initialQuery: searchQuery });
-              }}
-            />
-            {searchQuery.length > 0 && (
-              <TouchableOpacity
-                onPress={() => {
-                  setSearchQuery("");
+        {FEATURES.ENABLE_PRODUCT_SEARCH && (
+          <View style={styles.homeSearchWrapper}>
+            <View style={styles.searchBar}>
+              <Ionicons
+                name="search-outline"
+                size={20}
+                color={COLORS.primaryDark}
+                style={styles.searchIcon}
+              />
+              <TextInput
+                value={searchQuery}
+                onChangeText={handleQueryChange}
+                onFocus={() => setIsInputFocused(true)}
+                placeholder="Search products"
+                placeholderTextColor="#7A8C7F"
+                style={styles.searchInput}
+                returnKeyType="search"
+                onSubmitEditing={() => {
+                  setIsInputFocused(false);
                   setSuggestions([]);
+                  navigation.navigate("Search", { initialQuery: searchQuery });
                 }}
-                hitSlop={{ top: 8, bottom: 8, left: 8, right: 8 }}
-              >
-                <Ionicons name="close-circle" size={18} color="#94A3B8" />
-              </TouchableOpacity>
-            )}
-          </View>
+              />
+              {searchQuery.length > 0 && (
+                <TouchableOpacity
+                  onPress={() => {
+                    setSearchQuery("");
+                    setSuggestions([]);
+                  }}
+                  hitSlop={{ top: 8, bottom: 8, left: 8, right: 8 }}
+                >
+                  <Ionicons name="close-circle" size={18} color="#94A3B8" />
+                </TouchableOpacity>
+              )}
+            </View>
 
-          {/* Live Search Suggestions Dropdown on Home */}
-          <SearchSuggestionsDropdown
-            visible={isInputFocused && searchQuery.trim().length > 0 && suggestions.length > 0}
-            suggestions={suggestions}
-            isLoading={isSuggestionsLoading}
-            onSelectSuggestion={handleSelectSuggestion}
-            onInsertQuery={(t) => {
-              setSearchQuery(t);
-              handleQueryChange(t);
-            }}
-            onClose={() => setIsInputFocused(false)}
-            style={styles.homeSuggestionsCard}
-          />
-        </View>
+            {/* Live Search Suggestions Dropdown on Home */}
+            <SearchSuggestionsDropdown
+              visible={isInputFocused && searchQuery.trim().length > 0 && suggestions.length > 0}
+              suggestions={suggestions}
+              isLoading={isSuggestionsLoading}
+              onSelectSuggestion={handleSelectSuggestion}
+              onInsertQuery={(t) => {
+                setSearchQuery(t);
+                handleQueryChange(t);
+              }}
+              onClose={() => setIsInputFocused(false)}
+              style={styles.homeSuggestionsCard}
+            />
+          </View>
+        )}
 
         {/* Primary Action Button 1: Solid Dark Green Scan */}
         <TouchableOpacity
@@ -268,19 +271,21 @@ export const HomeDashboardScreen: React.FC<HomeDashboardScreenProps> = ({ naviga
         </TouchableOpacity>
 
         {/* Primary Action Button 2: White with Green Border Search */}
-        <TouchableOpacity
-          activeOpacity={0.88}
-          style={styles.secondarySearchButton}
-          onPress={() => navigation.navigate("Search", { initialQuery: searchQuery })}
-        >
-          <Ionicons
-            name="search-outline"
-            size={18}
-            color={COLORS.primary}
-            style={styles.buttonIcon}
-          />
-          <Text style={styles.secondaryButtonText}>Search products</Text>
-        </TouchableOpacity>
+        {FEATURES.ENABLE_PRODUCT_SEARCH && (
+          <TouchableOpacity
+            activeOpacity={0.88}
+            style={styles.secondarySearchButton}
+            onPress={() => navigation.navigate("Search", { initialQuery: searchQuery })}
+          >
+            <Ionicons
+              name="search-outline"
+              size={18}
+              color={COLORS.primary}
+              style={styles.buttonIcon}
+            />
+            <Text style={styles.secondaryButtonText}>Search products</Text>
+          </TouchableOpacity>
+        )}
 
         {/* Recently Viewed Section */}
         <View style={styles.recentlyViewedSection}>
@@ -288,12 +293,14 @@ export const HomeDashboardScreen: React.FC<HomeDashboardScreenProps> = ({ naviga
             <View style={styles.sectionTitleRow}>
               <Text style={styles.sectionTitle}>Recently viewed</Text>
             </View>
-            <TouchableOpacity
-              activeOpacity={0.7}
-              onPress={() => navigation.navigate("Search", { initialQuery: "" })}
-            >
-              <Text style={styles.viewAllLink}>Browse all</Text>
-            </TouchableOpacity>
+            {FEATURES.ENABLE_PRODUCT_SEARCH && (
+              <TouchableOpacity
+                activeOpacity={0.7}
+                onPress={() => navigation.navigate("Search", { initialQuery: "" })}
+              >
+                <Text style={styles.viewAllLink}>Browse all</Text>
+              </TouchableOpacity>
+            )}
           </View>
 
           {recentProducts.length === 0 ? (

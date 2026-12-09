@@ -1,10 +1,3 @@
-/**
- * SafeBite Design System
- * 
- * Master design tokens based on SafeBite SRS V4, Frontend Design Guide,
- * and project specifications.
- */
-
 export const COLORS = {
   // Brand Greens
   primary: "#085F2D", // Primary brand forest green

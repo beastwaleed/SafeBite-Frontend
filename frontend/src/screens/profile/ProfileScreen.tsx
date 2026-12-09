@@ -16,6 +16,7 @@ import { useNavigation } from "@react-navigation/native";
 import { BottomTabNavigationProp } from "@react-navigation/bottom-tabs";
 import { AppTabParamList } from "../../types/navigation.types";
 import { COLORS, TYPOGRAPHY, SPACING, SHADOWS } from "../../constants/theme";
+import { FEATURES } from "../../config/features";
 import { SafeBiteButton } from "../../components/common/SafeBiteButton";
 import { SafeBiteInput } from "../../components/common/SafeBiteInput";
 import { InlineError } from "../../components/feedback/InlineError";
@@ -220,23 +221,27 @@ export const ProfileScreen: React.FC = () => {
               <Ionicons name="chevron-forward" size={16} color="#7A8C7F" />
             </TouchableOpacity>
 
-            <View style={styles.rowDivider} />
-
             {/* Row 3: Favorites & Watchlist */}
-            <TouchableOpacity
-              activeOpacity={0.7}
-              onPress={() => navigation.navigate("SavedTab")}
-              style={styles.settingsRow}
-            >
-              <View style={styles.rowIconContainer}>
-                <Ionicons name="bookmark-outline" size={20} color="#084D25" />
-              </View>
-              <View style={styles.rowTextCol}>
-                <Text style={styles.rowTitle}>Favorites & Watchlist</Text>
-                <Text style={styles.rowSubtitle}>View products you saved</Text>
-              </View>
-              <Ionicons name="chevron-forward" size={16} color="#7A8C7F" />
-            </TouchableOpacity>
+            {FEATURES.ENABLE_SAVED_WATCHLIST && (
+              <>
+                <View style={styles.rowDivider} />
+
+                <TouchableOpacity
+                  activeOpacity={0.7}
+                  onPress={() => navigation.navigate("SavedTab")}
+                  style={styles.settingsRow}
+                >
+                  <View style={styles.rowIconContainer}>
+                    <Ionicons name="bookmark-outline" size={20} color="#084D25" />
+                  </View>
+                  <View style={styles.rowTextCol}>
+                    <Text style={styles.rowTitle}>Favorites & Watchlist</Text>
+                    <Text style={styles.rowSubtitle}>View products you saved</Text>
+                  </View>
+                  <Ionicons name="chevron-forward" size={16} color="#7A8C7F" />
+                </TouchableOpacity>
+              </>
+            )}
 
             <View style={styles.rowDivider} />
 

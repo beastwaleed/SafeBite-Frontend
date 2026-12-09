@@ -1,0 +1,875 @@
+<!DOCTYPE html>
+<html lang="en">
+<head>
+  <meta charset="UTF-8" />
+  <meta name="viewport" content="width=device-width, initial-scale=1.0" />
+  <title>SafeBite — Frontend Components &amp; Styling Reference</title>
+  <style>
+    :root {
+      --primary: #085F2D;
+      --primary-dark: #064621;
+      --primary-light: #176B4D;
+      --surface-green: #E5F2E9;
+      --surface-green-subtle: #F0F7F2;
+      --bg: #F7F9F6;
+      --card: #FFFFFF;
+      --text: #202923;
+      --text-sec: #66716A;
+      --muted: #8C9790;
+      --border: #E1E7E1;
+      --border-light: #EEF2EE;
+      --success: #059669;
+      --success-bg: #D1FAE5;
+      --warning: #D97706;
+      --warning-bg: #FEF3C7;
+      --error: #DC2626;
+      --error-bg: #FEE2E2;
+      --info: #2563EB;
+      --info-bg: #DBEAFE;
+    }
+
+    * { box-sizing: border-box; margin: 0; padding: 0; }
+
+    body {
+      font-family: "Poppins", "Inter", "Segoe UI", system-ui, -apple-system, sans-serif;
+      background: var(--bg);
+      color: var(--text);
+      line-height: 1.5;
+    }
+
+    /* Sticky Topbar */
+    .topbar {
+      position: sticky;
+      top: 0;
+      z-index: 40;
+      background: rgba(255, 255, 255, 0.96);
+      backdrop-filter: blur(8px);
+      border-bottom: 1px solid var(--border);
+      padding: 12px 24px;
+      display: flex;
+      align-items: center;
+      justify-content: space-between;
+      gap: 16px;
+      flex-wrap: wrap;
+    }
+
+    .brand {
+      display: flex;
+      align-items: center;
+      gap: 10px;
+    }
+    .brand-dot {
+      width: 34px;
+      height: 34px;
+      border-radius: 10px;
+      background: var(--primary);
+      color: #FFFFFF;
+      display: flex;
+      align-items: center;
+      justify-content: center;
+      font-weight: 800;
+      font-size: 16px;
+    }
+    .brand h1 {
+      font-size: 17px;
+      font-weight: 700;
+      color: var(--primary-dark);
+    }
+    .brand p {
+      font-size: 11.5px;
+      color: var(--text-sec);
+    }
+
+    .nav-links {
+      display: flex;
+      gap: 8px;
+      flex-wrap: wrap;
+    }
+    .nav-pill {
+      text-decoration: none;
+      font-size: 12.5px;
+      font-weight: 600;
+      color: var(--primary-dark);
+      background: var(--surface-green-subtle);
+      border: 1px solid #D1E7D8;
+      padding: 6px 12px;
+      border-radius: 999px;
+    }
+    .nav-pill:hover {
+      background: var(--surface-green);
+    }
+
+    .search-input {
+      padding: 8px 14px;
+      border: 1.5px solid var(--border);
+      border-radius: 12px;
+      font-size: 13px;
+      min-width: 250px;
+      outline: none;
+      background: var(--bg);
+    }
+    .search-input:focus {
+      border-color: var(--primary);
+      background: #FFFFFF;
+    }
+
+    /* Main Layout */
+    .container {
+      max-width: 1280px;
+      margin: 0 auto;
+      padding: 28px 24px 64px;
+    }
+
+    section {
+      margin-bottom: 42px;
+    }
+
+    .sec-header {
+      margin-bottom: 18px;
+      padding-bottom: 10px;
+      border-bottom: 2px solid var(--border);
+      display: flex;
+      align-items: baseline;
+      justify-content: space-between;
+      gap: 12px;
+      flex-wrap: wrap;
+    }
+    .sec-header h2 {
+      font-size: 22px;
+      font-weight: 800;
+      color: var(--primary-dark);
+    }
+    .sec-header span {
+      font-size: 12.5px;
+      color: var(--text-sec);
+      font-family: Consolas, monospace;
+      background: var(--surface-green);
+      padding: 3px 10px;
+      border-radius: 999px;
+    }
+
+    /* Grids & Cards */
+    .grid-2 { display: grid; grid-template-columns: repeat(2, 1fr); gap: 18px; }
+    .grid-3 { display: grid; grid-template-columns: repeat(3, 1fr); gap: 16px; }
+    .grid-4 { display: grid; grid-template-columns: repeat(4, 1fr); gap: 14px; }
+    .swatch-grid { display: grid; grid-template-columns: repeat(auto-fill, minmax(185px, 1fr)); gap: 12px; }
+
+    .card {
+      background: var(--card);
+      border: 1px solid var(--border);
+      border-radius: 16px;
+      padding: 18px;
+      box-shadow: 0 2px 8px rgba(8, 95, 45, 0.05);
+    }
+
+    .card-title {
+      font-size: 16px;
+      font-weight: 700;
+      color: var(--primary-dark);
+      margin-bottom: 4px;
+      display: flex;
+      align-items: center;
+      justify-content: space-between;
+      gap: 8px;
+    }
+    .file-path {
+      font-family: Consolas, monospace;
+      font-size: 11px;
+      color: var(--primary);
+      background: var(--surface-green-subtle);
+      padding: 2px 8px;
+      border-radius: 6px;
+      margin-bottom: 12px;
+      display: inline-block;
+    }
+
+    /* Swatches */
+    .swatch {
+      background: #FFFFFF;
+      border: 1px solid var(--border);
+      border-radius: 12px;
+      overflow: hidden;
+    }
+    .swatch-color {
+      height: 54px;
+      border-bottom: 1px solid var(--border-light);
+    }
+    .swatch-meta {
+      padding: 10px 12px;
+    }
+    .swatch-name {
+      font-size: 12px;
+      font-weight: 700;
+      color: var(--text);
+    }
+    .swatch-hex {
+      font-family: Consolas, monospace;
+      font-size: 11.5px;
+      color: var(--text-sec);
+    }
+
+    /* Code Blocks */
+    .code-wrap {
+      position: relative;
+      margin-top: 10px;
+    }
+    pre {
+      background: #0F172A;
+      color: #E2E8F0;
+      padding: 14px;
+      border-radius: 12px;
+      font-family: "Cascadia Code", Consolas, monospace;
+      font-size: 12px;
+      line-height: 1.5;
+      overflow-x: auto;
+      max-height: 310px;
+    }
+    .copy-btn {
+      position: absolute;
+      top: 8px;
+      right: 8px;
+      background: rgba(255, 255, 255, 0.14);
+      color: #FFFFFF;
+      border: 1px solid rgba(255, 255, 255, 0.22);
+      border-radius: 6px;
+      padding: 3px 9px;
+      font-size: 11px;
+      font-weight: 600;
+      cursor: pointer;
+    }
+    .copy-btn:hover { background: rgba(255, 255, 255, 0.25); }
+
+    /* Live Component Previews */
+    .preview-box {
+      background: var(--bg);
+      border: 1px dashed #C5D0C6;
+      border-radius: 14px;
+      padding: 16px;
+      margin-bottom: 12px;
+      display: flex;
+      flex-direction: column;
+      gap: 10px;
+    }
+
+    /* Simulated RN Components */
+    .rn-btn {
+      height: 52px;
+      border-radius: 16px;
+      display: flex;
+      align-items: center;
+      justify-content: center;
+      font-weight: 600;
+      font-size: 15px;
+      padding: 0 16px;
+      border: none;
+      width: 100%;
+    }
+    .rn-btn-primary { background: #085F2D; color: #FFFFFF; }
+    .rn-btn-secondary { background: transparent; color: #085F2D; border: 1.5px solid #085F2D; }
+    .rn-btn-light { background: #E5F2E9; color: #085F2D; }
+    .rn-btn-danger { background: #DC2626; color: #FFFFFF; }
+    .rn-btn-ghost { background: transparent; color: #66716A; }
+    .rn-btn-disabled { background: #C5D0C6; color: #FFFFFF; }
+
+    .rn-input-wrap {
+      height: 52px;
+      background: #FFFFFF;
+      border: 1.5px solid #E1E7E1;
+      border-radius: 16px;
+      padding: 0 16px;
+      display: flex;
+      align-items: center;
+      justify-content: space-between;
+      font-size: 14px;
+      color: #8C9790;
+    }
+    .rn-input-wrap.focused { border-color: #085F2D; color: #202923; }
+    .rn-input-wrap.error { border-color: #DC2626; color: #202923; }
+
+    .rn-inline-err {
+      display: flex;
+      align-items: center;
+      justify-content: space-between;
+      gap: 8px;
+      background: #FEE2E2;
+      border: 1px solid #FECACA;
+      border-radius: 8px;
+      padding: 8px 10px;
+      font-size: 12px;
+      color: #DC2626;
+      font-weight: 500;
+    }
+
+    .rn-card-sample {
+      background: #FFFFFF;
+      border-radius: 16px;
+      padding: 16px;
+      border: 1px solid #E1E7E1;
+      box-shadow: 0 2px 8px rgba(8, 95, 45, 0.06);
+    }
+
+    .rn-tabbar {
+      display: flex;
+      justify-content: space-around;
+      align-items: center;
+      background: #FFFFFF;
+      border-top: 1px solid #E8EFE9;
+      height: 62px;
+      border-radius: 0 0 12px 12px;
+    }
+    .rn-tab-item {
+      display: flex;
+      flex-direction: column;
+      align-items: center;
+      gap: 3px;
+      font-size: 11px;
+      font-weight: 500;
+      color: #7A8C7F;
+    }
+    .rn-tab-item.active { color: #085F2D; font-weight: 600; }
+
+    .pill {
+      display: inline-block;
+      font-size: 11px;
+      font-weight: 700;
+      padding: 3px 9px;
+      border-radius: 999px;
+    }
+    .pill-green { background: #DCFCE7; color: #166534; }
+    .pill-amber { background: #FEF3C7; color: #92400E; }
+    .pill-red { background: #FEE2E2; color: #991B1B; }
+    .pill-gray { background: #F1F5F9; color: #475569; }
+
+    table {
+      width: 100%;
+      border-collapse: collapse;
+      font-size: 12.5px;
+      background: #FFFFFF;
+      border-radius: 12px;
+      overflow: hidden;
+      border: 1px solid var(--border);
+    }
+    th {
+      background: var(--primary);
+      color: #FFFFFF;
+      text-align: left;
+      padding: 10px 12px;
+    }
+    td {
+      padding: 9px 12px;
+      border-bottom: 1px solid var(--border-light);
+      color: var(--text-sec);
+    }
+    tr:last-child td { border-bottom: none; }
+
+    .screen-card ul {
+      padding-left: 18px;
+      font-size: 12.5px;
+      color: var(--text-sec);
+      display: flex;
+      flex-direction: column;
+      gap: 5px;
+      margin-top: 6px;
+    }
+    code {
+      font-family: Consolas, monospace;
+      font-size: 11.5px;
+      background: var(--surface-green-subtle);
+      color: var(--primary-dark);
+      padding: 1px 5px;
+      border-radius: 4px;
+    }
+
+    .hidden-by-search { display: none !important; }
+
+    @media (max-width: 920px) {
+      .grid-2, .grid-3, .grid-4 { grid-template-columns: 1fr; }
+      .search-input { width: 100%; }
+    }
+  </style>
+</head>
+<body>
+  <header class="topbar">
+    <div class="brand">
+      <div class="brand-dot">SB</div>
+      <div>
+        <h1>SafeBite Frontend Style &amp; Component Guide</h1>
+        <p>Every design token, reusable component, screen layout, and exact React Native StyleSheet code</p>
+      </div>
+    </div>
+
+    <nav class="nav-links">
+      <a class="nav-pill" href="#tokens">Tokens</a>
+      <a class="nav-pill" href="#components">Components</a>
+      <a class="nav-pill" href="#navigation">Navigation</a>
+      <a class="nav-pill" href="#screens">All 19 Screens</a>
+    </nav>
+
+    <input
+      type="text"
+      id="searchBox"
+      class="search-input"
+      placeholder="Filter by component, screen, or token..."
+      oninput="filterItems(this.value)"
+    />
+  </header>
+
+  <main class="container">
+    <!-- 1. DESIGN TOKENS -->
+    <section id="tokens">
+      <div class="sec-header">
+        <h2>1. Master Design Tokens</h2>
+        <span>frontend/src/constants/theme.ts</span>
+      </div>
+
+      <h3 style="font-size: 15px; margin-bottom: 10px; color: var(--primary-dark);">Color Palette (<code>COLORS</code>)</h3>
+      <div class="swatch-grid" style="margin-bottom: 20px;">
+        <div class="swatch searchable" data-search="primary brand forest green #085F2D">
+          <div class="swatch-color" style="background:#085F2D;"></div>
+          <div class="swatch-meta"><div class="swatch-name">COLORS.primary</div><div class="swatch-hex">#085F2D</div></div>
+        </div>
+        <div class="swatch searchable" data-search="primaryDark #064621">
+          <div class="swatch-color" style="background:#064621;"></div>
+          <div class="swatch-meta"><div class="swatch-name">COLORS.primaryDark</div><div class="swatch-hex">#064621</div></div>
+        </div>
+        <div class="swatch searchable" data-search="primaryLight #176B4D">
+          <div class="swatch-color" style="background:#176B4D;"></div>
+          <div class="swatch-meta"><div class="swatch-name">COLORS.primaryLight</div><div class="swatch-hex">#176B4D</div></div>
+        </div>
+        <div class="swatch searchable" data-search="surfaceLightGreen mint badge #E5F2E9">
+          <div class="swatch-color" style="background:#E5F2E9;"></div>
+          <div class="swatch-meta"><div class="swatch-name">surfaceLightGreen</div><div class="swatch-hex">#E5F2E9</div></div>
+        </div>
+        <div class="swatch searchable" data-search="surfaceGreenSubtle #F0F7F2">
+          <div class="swatch-color" style="background:#F0F7F2;"></div>
+          <div class="swatch-meta"><div class="swatch-name">surfaceGreenSubtle</div><div class="swatch-hex">#F0F7F2</div></div>
+        </div>
+        <div class="swatch searchable" data-search="background app #F7F9F6">
+          <div class="swatch-color" style="background:#F7F9F6;"></div>
+          <div class="swatch-meta"><div class="swatch-name">COLORS.background</div><div class="swatch-hex">#F7F9F6</div></div>
+        </div>
+        <div class="swatch searchable" data-search="card surface #FFFFFF">
+          <div class="swatch-color" style="background:#FFFFFF;"></div>
+          <div class="swatch-meta"><div class="swatch-name">COLORS.card</div><div class="swatch-hex">#FFFFFF</div></div>
+        </div>
+        <div class="swatch searchable" data-search="textPrimary #202923">
+          <div class="swatch-color" style="background:#202923;"></div>
+          <div class="swatch-meta"><div class="swatch-name">COLORS.textPrimary</div><div class="swatch-hex">#202923</div></div>
+        </div>
+        <div class="swatch searchable" data-search="textSecondary #66716A">
+          <div class="swatch-color" style="background:#66716A;"></div>
+          <div class="swatch-meta"><div class="swatch-name">COLORS.textSecondary</div><div class="swatch-hex">#66716A</div></div>
+        </div>
+        <div class="swatch searchable" data-search="border #E1E7E1">
+          <div class="swatch-color" style="background:#E1E7E1;"></div>
+          <div class="swatch-meta"><div class="swatch-name">COLORS.border</div><div class="swatch-hex">#E1E7E1</div></div>
+        </div>
+        <div class="swatch searchable" data-search="status belowLimit safe #059669">
+          <div class="swatch-color" style="background:#059669;"></div>
+          <div class="swatch-meta"><div class="swatch-name">status.belowLimit</div><div class="swatch-hex">#059669</div></div>
+        </div>
+        <div class="swatch searchable" data-search="status closeToLimit warning #D97706">
+          <div class="swatch-color" style="background:#D97706;"></div>
+          <div class="swatch-meta"><div class="swatch-name">status.closeToLimit</div><div class="swatch-hex">#D97706</div></div>
+        </div>
+        <div class="swatch searchable" data-search="status atLimit #EA580C">
+          <div class="swatch-color" style="background:#EA580C;"></div>
+          <div class="swatch-meta"><div class="swatch-name">status.atLimit</div><div class="swatch-hex">#EA580C</div></div>
+        </div>
+        <div class="swatch searchable" data-search="status aboveLimit error #DC2626">
+          <div class="swatch-color" style="background:#DC2626;"></div>
+          <div class="swatch-meta"><div class="swatch-name">status.aboveLimit</div><div class="swatch-hex">#DC2626</div></div>
+        </div>
+        <div class="swatch searchable" data-search="info blue #2563EB">
+          <div class="swatch-color" style="background:#2563EB;"></div>
+          <div class="swatch-meta"><div class="swatch-name">COLORS.info</div><div class="swatch-hex">#2563EB</div></div>
+        </div>
+      </div>
+
+      <div class="grid-2">
+        <div class="card searchable" data-search="typography fonts poppins inter sizes line heights">
+          <div class="card-title">Typography &amp; Scale (<code>TYPOGRAPHY</code>)</div>
+          <p style="font-size: 12.5px; color: var(--text-sec); margin-bottom: 10px;">
+            <strong>Primary UI Font:</strong> <code>Poppins_400Regular</code>, <code>500Medium</code>, <code>600SemiBold</code>, <code>700Bold</code><br />
+            <strong>Scientific / Numbers Font:</strong> <code>Inter_400Regular</code>, <code>500Medium</code>, <code>600SemiBold</code>, <code>700Bold</code>
+          </p>
+          <table>
+            <thead><tr><th>Token</th><th>Size</th><th>Line Height</th><th>Usage</th></tr></thead>
+            <tbody>
+              <tr><td><code>xs</code></td><td>11px</td><td>15px</td><td>Badges, footnotes, labels</td></tr>
+              <tr><td><code>sm</code></td><td>13px</td><td>18px</td><td>Captions, metadata, inputs</td></tr>
+              <tr><td><code>md</code></td><td>15px</td><td>22px</td><td>Body text, buttons</td></tr>
+              <tr><td><code>lg</code> / <code>xl</code></td><td>17 / 20px</td><td>24 / 28px</td><td>Card &amp; screen titles</td></tr>
+              <tr><td><code>xxl</code> / <code>title</code></td><td>24 / 28px</td><td>32 / 36px</td><td>Hero greetings &amp; headings</td></tr>
+            </tbody>
+          </table>
+        </div>
+
+        <div class="card searchable" data-search="spacing radius dimensions shadows theme.ts">
+          <div class="card-title">Spacing, Radius, Dimensions &amp; Shadows</div>
+          <div class="code-wrap">
+            <button class="copy-btn" onclick="copyCode(this)">Copy</button>
+            <pre>export const SPACING = { xxs: 2, xs: 4, sm: 8, md: 16, lg: 24, xl: 32, xxl: 48, xxxl: 64 };
+export const RADIUS = { xs: 4, sm: 8, md: 12, card: 16, lg: 20, pill: 9999 };
+export const DIMENSIONS = {
+  buttonHeight: 52, buttonHeightSm: 40, inputHeight: 52, tabBarHeight: 64,
+  iconSizeSm: 18, iconSizeMd: 24, iconSizeLg: 32
+};
+export const SHADOWS = {
+  sm: { shadowColor: "#000", shadowOffset: { width: 0, height: 1 }, shadowOpacity: 0.05, shadowRadius: 2, elevation: 1 },
+  card: { shadowColor: "#085F2D", shadowOffset: { width: 0, height: 2 }, shadowOpacity: 0.06, shadowRadius: 8, elevation: 2 },
+  elevated: { shadowColor: "#000", shadowOffset: { width: 0, height: 4 }, shadowOpacity: 0.1, shadowRadius: 12, elevation: 4 },
+};</pre>
+          </div>
+        </div>
+      </div>
+    </section>
+
+    <!-- 2. REUSABLE COMPONENTS -->
+    <section id="components">
+      <div class="sec-header">
+        <h2>2. Reusable UI Components &amp; Style Code</h2>
+        <span>frontend/src/components/</span>
+      </div>
+
+      <div class="grid-2">
+        <!-- SafeBiteButton -->
+        <div class="card searchable" data-search="SafeBiteButton button primary secondary light danger ghost loading disabled">
+          <div class="card-title">SafeBiteButton <span class="pill pill-green">5 Variants</span></div>
+          <span class="file-path">src/components/common/SafeBiteButton.tsx</span>
+          <div class="preview-box">
+            <button class="rn-btn rn-btn-primary">Primary Button (#085F2D)</button>
+            <button class="rn-btn rn-btn-secondary">Secondary Outlined</button>
+            <div style="display:grid; grid-template-columns:1fr 1fr; gap:8px;">
+              <button class="rn-btn rn-btn-light" style="height:42px; font-size:13px;">Light Tint</button>
+              <button class="rn-btn rn-btn-danger" style="height:42px; font-size:13px;">Danger</button>
+            </div>
+            <button class="rn-btn rn-btn-disabled" style="height:42px; font-size:13px;">Disabled / Loading Guard</button>
+          </div>
+          <div class="code-wrap">
+            <button class="copy-btn" onclick="copyCode(this)">Copy</button>
+            <pre>buttonBase: {
+  height: DIMENSIONS.buttonHeight, // 52
+  borderRadius: RADIUS.card,       // 16
+  justifyContent: "center",
+  alignItems: "center",
+  paddingHorizontal: SPACING.md,   // 16
+},
+textBase: {
+  fontFamily: TYPOGRAPHY.fontFamily.primarySemiBold,
+  fontSize: TYPOGRAPHY.fontSize.md, // 15
+  letterSpacing: 0.1,
+}</pre>
+          </div>
+        </div>
+
+        <!-- SafeBiteInput -->
+        <div class="card searchable" data-search="SafeBiteInput textinput password focus error border">
+          <div class="card-title">SafeBiteInput <span class="pill pill-green">Focus &amp; Error States</span></div>
+          <span class="file-path">src/components/common/SafeBiteInput.tsx</span>
+          <div class="preview-box">
+            <div class="rn-input-wrap"><span>Default input placeholder</span><span></span></div>
+            <div class="rn-input-wrap focused"><span>Focused state (#085F2D border)</span><span>👁</span></div>
+            <div class="rn-input-wrap error"><span>Invalid email format</span><span style="color:#DC2626; font-size:12px;">!</span></div>
+          </div>
+          <div class="code-wrap">
+            <button class="copy-btn" onclick="copyCode(this)">Copy</button>
+            <pre>inputWrapper: {
+  flexDirection: "row",
+  alignItems: "center",
+  height: DIMENSIONS.inputHeight, // 52
+  backgroundColor: COLORS.card,   // #FFFFFF
+  borderRadius: RADIUS.card,      // 16
+  borderWidth: 1.5,
+  paddingHorizontal: SPACING.md,  // 16
+},
+focusedBorder: { borderColor: COLORS.primary }, // #085F2D</pre>
+          </div>
+        </div>
+
+        <!-- SafeBiteCard & BrandLogoImage -->
+        <div class="card searchable" data-search="SafeBiteCard BrandLogoImage shadow border radius logo white">
+          <div class="card-title">SafeBiteCard &amp; BrandLogoImage</div>
+          <span class="file-path">src/components/common/SafeBiteCard.tsx &amp; BrandLogoImage.tsx</span>
+          <div class="preview-box">
+            <div class="rn-card-sample" style="display:flex; align-items:center; gap:12px;">
+              <div style="width:52px; height:52px; border-radius:12px; background:#FFFFFF; border:1px solid #E5ECE6; display:flex; align-items:center; justify-content:center; font-weight:800; color:#085F2D; font-size:12px;">LOGO</div>
+              <div>
+                <div style="font-weight:700; font-size:14px; color:#202923;">National Apple Jam</div>
+                <div style="font-size:12px; color:#66716A;">Processed Fruit &amp; Sauces • Grade F</div>
+              </div>
+            </div>
+          </div>
+          <div class="code-wrap">
+            <button class="copy-btn" onclick="copyCode(this)">Copy</button>
+            <pre>card: {
+  width: "100%",
+  backgroundColor: COLORS.card,
+  borderRadius: RADIUS.card, // 16
+  padding: SPACING.md,       // 16
+  borderWidth: 1,
+  borderColor: COLORS.border, // #E1E7E1
+  ...SHADOWS.card,
+}
+// BrandLogoImage uses resizeMode="contain" inside #FFFFFF
+// bordered containers with Ionicons "cube-outline" fallback</pre>
+          </div>
+        </div>
+
+        <!-- InlineError & ConfirmationDialog -->
+        <div class="card searchable" data-search="InlineError ConfirmationDialog alert modal feedback">
+          <div class="card-title">InlineError &amp; ConfirmationDialog</div>
+          <span class="file-path">src/components/feedback/InlineError.tsx &amp; ConfirmationDialog.tsx</span>
+          <div class="preview-box">
+            <div class="rn-inline-err">
+              <span>Cannot reach SafeBite backend. Tap Retry.</span>
+              <span style="text-decoration:underline; font-weight:700;">Retry</span>
+            </div>
+          </div>
+          <div class="code-wrap">
+            <button class="copy-btn" onclick="copyCode(this)">Copy</button>
+            <pre>container: {
+  flexDirection: "row", alignItems: "center",
+  backgroundColor: COLORS.errorBackground, // #FEE2E2
+  borderRadius: RADIUS.sm,                 // 8
+  padding: SPACING.sm,                     // 8
+  borderWidth: 1, borderColor: "#FECACA",
+},
+message: {
+  flex: 1, fontFamily: TYPOGRAPHY.fontFamily.primaryMedium,
+  fontSize: TYPOGRAPHY.fontSize.xs, color: COLORS.error
+}</pre>
+          </div>
+        </div>
+
+        <!-- SearchSuggestionsDropdown -->
+        <div class="card searchable" data-search="SearchSuggestionsDropdown search autocomplete badges">
+          <div class="card-title">SearchSuggestionsDropdown</div>
+          <span class="file-path">src/components/search/SearchSuggestionsDropdown.tsx</span>
+          <div class="preview-box">
+            <div style="background:#FFF; border:1px solid #E1E7E1; border-radius:12px; padding:10px 12px; display:flex; justify-content:space-between; align-items:center;">
+              <div>
+                <div style="font-size:13px; font-weight:600;">Apple Jam <span class="pill pill-green" style="font-size:10px;">Product</span></div>
+                <div style="font-size:11px; color:#66716A;">National • Processed Fruit &amp; Sauces</div>
+              </div>
+              <span style="color:#94A3B8;">&#8617;</span>
+            </div>
+          </div>
+          <div class="code-wrap">
+            <button class="copy-btn" onclick="copyCode(this)">Copy</button>
+            <pre>// Positioned cleanly below search bar with zIndex/elevation
+// Badges: "Recent" (#F1F5F9), "Category" (#EFF6F1), "Product" (#E2F6EA)
+// Uses delayPressIn={0} + keyboardShouldPersistTaps="always" for 1-tap open</pre>
+          </div>
+        </div>
+
+        <!-- FormattedAnswer -->
+        <div class="card searchable" data-search="FormattedAnswer markdown bold italic underline bullets numbered badges citations SRC">
+          <div class="card-title">FormattedAnswer (AI Rich Renderer)</div>
+          <span class="file-path">src/components/ai/FormattedAnswer.tsx</span>
+          <div class="preview-box" style="font-size:13px;">
+            <div><strong>Bold Title</strong>, <em>italic text</em>, <u>underline</u>, <code>0.085 mg/kg</code></div>
+            <div style="display:flex; align-items:center; gap:8px;">
+              <span style="width:20px; height:20px; border-radius:10px; background:#E5F2E9; color:#064621; font-size:11px; font-weight:700; display:inline-flex; align-items:center; justify-content:center;">1</span>
+              <span>Numbered step with inline <code style="background:#F0F7F2; color:#085F2D;">[SRC:STUDY:2]</code></span>
+            </div>
+            <div style="display:flex; align-items:center; gap:8px;">
+              <span style="width:6px; height:6px; border-radius:3px; background:#085F2D; display:inline-block;"></span>
+              <span>Bullet point with green dot marker</span>
+            </div>
+          </div>
+          <div class="code-wrap">
+            <button class="copy-btn" onclick="copyCode(this)">Copy</button>
+            <pre>orderedBadge: {
+  minWidth: 22, height: 22, borderRadius: 11,
+  backgroundColor: COLORS.surfaceLightGreen,
+  alignItems: "center", justifyContent: "center"
+},
+bulletDot: { width: 6, height: 6, borderRadius: 3, backgroundColor: COLORS.primary },
+citationInlineTag: {
+  fontFamily: TYPOGRAPHY.fontFamily.scientificSemiBold,
+  fontSize: TYPOGRAPHY.fontSize.xs, color: COLORS.primary,
+  backgroundColor: COLORS.surfaceGreenSubtle
+}</pre>
+          </div>
+        </div>
+      </div>
+    </section>
+
+    <!-- 3. NAVIGATION -->
+    <section id="navigation">
+      <div class="sec-header">
+        <h2>3. Navigation &amp; Bottom Tab Bar Styling</h2>
+        <span>frontend/src/navigation/AppNavigator.tsx</span>
+      </div>
+
+      <div class="card searchable" data-search="AppNavigator MainTabsNavigator WebBottomTabBar tabBar bottom tabs safe area">
+        <div class="card-title">5-Tab Bottom Navigation (Mobile Native vs. Custom Web Tab Bar)</div>
+        <div class="preview-box" style="padding: 16px 0 0;">
+          <div style="padding: 0 16px 12px; font-size: 12.5px; color: var(--text-sec);">
+            <strong>Mobile:</strong> Uses native <code>Tab.Navigator</code> with <code>tabBarHideOnKeyboard: true</code> and Android <code>insets.bottom</code> lift.<br />
+            <strong>Web:</strong> Uses custom <code>WebBottomTabBar</code> (<code>height: 62</code>, <code>gap: 3</code>) so labels always sit cleanly below icons.
+          </div>
+          <div class="rn-tabbar">
+            <div class="rn-tab-item active"><span>&#8962;</span><span>Home</span></div>
+            <div class="rn-tab-item"><span>[ ]</span><span>Scan</span></div>
+            <div class="rn-tab-item"><span>&#10024;</span><span>Ask AI</span></div>
+            <div class="rn-tab-item"><span>&#128278;</span><span>Saved</span></div>
+            <div class="rn-tab-item"><span>&#128100;</span><span>Profile</span></div>
+          </div>
+        </div>
+        <div class="code-wrap">
+          <button class="copy-btn" onclick="copyCode(this)">Copy</button>
+          <pre>webTabBar: {
+  flexDirection: "row", alignItems: "center", justifyContent: "space-around",
+  backgroundColor: "#FFFFFF", borderTopColor: "#E8EFE9", borderTopWidth: 1, height: 62
+},
+webTabItem: { flex: 1, alignItems: "center", justifyContent: "center", paddingVertical: 6, gap: 3 },
+webTabLabel: { fontFamily: TYPOGRAPHY.fontFamily.primaryMedium, fontSize: 11, lineHeight: 14 }</pre>
+        </div>
+      </div>
+    </section>
+
+    <!-- 4. ALL SCREENS -->
+    <section id="screens">
+      <div class="sec-header">
+        <h2>4. Complete Screen-by-Screen Styling Map</h2>
+        <span>frontend/src/screens/</span>
+      </div>
+
+      <div class="grid-3">
+        <!-- Auth Screens -->
+        <div class="card screen-card searchable" data-search="SplashScreen WelcomeScreen CreateAccountScreen SignInScreen VerifyEmailScreen ForgotPasswordScreen auth">
+          <div class="card-title">Auth Screens (6) <span class="pill pill-gray">AuthNavigator</span></div>
+          <span class="file-path">src/screens/auth/*.tsx</span>
+          <ul>
+            <li><strong>SplashScreen:</strong> Animated radial logo reveal + progress bar (<code>3.1s</code> min).</li>
+            <li><strong>WelcomeScreen:</strong> Hero branding, primary <em>Create account</em>, secondary <em>Sign in</em>, non-medical footer.</li>
+            <li><strong>CreateAccount &amp; SignIn:</strong> <code>KeyboardAvoidingView</code> + <code>SafeBiteInput</code> + <code>InlineError</code> + <code>SafeBiteButton</code>.</li>
+            <li><strong>VerifyEmail &amp; ForgotPassword:</strong> 6-digit OTP verification, resend countdown, and password reset form.</li>
+          </ul>
+        </div>
+
+        <!-- HomeDashboardScreen -->
+        <div class="card screen-card searchable" data-search="HomeDashboardScreen greeting recently viewed ask safebite search">
+          <div class="card-title">HomeDashboardScreen <span class="pill pill-green">HomeTab</span></div>
+          <span class="file-path">src/screens/home/HomeDashboardScreen.tsx</span>
+          <ul>
+            <li><strong>Top Header:</strong> Time greeting + <code>headerTitle</code> (<code>21px</code> bold <code>#084D25</code>) + Profile square icon button.</li>
+            <li><strong>Search &amp; CTAs:</strong> Search bar with <code>SearchSuggestionsDropdown</code>, solid green <em>Scan a product</em>, outlined <em>Search products</em>.</li>
+            <li><strong>Recently Viewed:</strong> Horizontal <code>136px</code> cards with white bordered logo boxes (<code>#FFFFFF</code>, <code>#E5ECE6</code>) and top-right Grade pill.</li>
+            <li><strong>Bottom Card:</strong> Solid forest green <em>Ask SafeBite</em> shortcut.</li>
+          </ul>
+        </div>
+
+        <!-- SearchProductsScreen -->
+        <div class="card screen-card searchable" data-search="SearchProductsScreen browse all filters sort recent searches logos">
+          <div class="card-title">SearchProductsScreen <span class="pill pill-gray">Stack: Search</span></div>
+          <span class="file-path">src/screens/search/SearchProductsScreen.tsx</span>
+          <ul>
+            <li><strong>Filter Chips &amp; Modals:</strong> Horizontal Category &amp; Grade filter pills + Sort modal (<code>Default</code>, <code>A–Z</code>, <code>Grade</code>).</li>
+            <li><strong>Recent Searches:</strong> Dismissible search chips persisted across navigation.</li>
+            <li><strong>Product Cards:</strong> White logo thumbnail boxes (<code>#FFFFFF</code> + <code>1px #E5ECE6</code>), brand/category metadata, Health Safety badge, and Grade badge.</li>
+          </ul>
+        </div>
+
+        <!-- BarcodeScannerScreen -->
+        <div class="card screen-card searchable" data-search="BarcodeScannerScreen camera scan qr overlay">
+          <div class="card-title">BarcodeScannerScreen <span class="pill pill-green">ScanTab</span></div>
+          <span class="file-path">src/screens/scan/BarcodeScannerScreen.tsx</span>
+          <ul>
+            <li><strong>Camera View:</strong> Fullscreen <code>CameraView</code> with emerald corner-bracket scan reticle and permission prompt UI.</li>
+            <li><strong>Bottom Sheet Result:</strong> Displays matched product logo, Grade badge, and one-tap navigation to <code>ProductDetail</code>.</li>
+            <li><strong>Fallback:</strong> Manual barcode input modal if camera is unavailable (e.g., desktop web).</li>
+          </ul>
+        </div>
+
+        <!-- ProductDetailScreen -->
+        <div class="card screen-card searchable" data-search="ProductDetailScreen evidence level tooltip health profile assessment grade cci">
+          <div class="card-title">ProductDetailScreen <span class="pill pill-gray">Stack: ProductDetail</span></div>
+          <span class="file-path">src/screens/product/ProductDetailScreen.tsx</span>
+          <ul>
+            <li><strong>Hero Logo Card:</strong> Centered <code>BrandLogoImage</code> on white card.</li>
+            <li><strong>Identity Card:</strong> <em>Verified Lab Data</em> pill, product title, Brand, Category, and Barcode (Item code hidden).</li>
+            <li><strong>Health Profile Assessment:</strong> Responsive flex header (<code>flex: 1, minWidth: 0</code>) + <code>Not recommended</code> / <code>Safe for you</code> badge + per-tag breakdown.</li>
+            <li><strong>Safety Summary:</strong> Grade + CCI + Evidence Level pill with <code>(i)</code> info modal + 4-button action row (<code>Compare</code>, <code>Ask AI</code>, <code>Save</code>, <code>Watch</code>).</li>
+          </ul>
+        </div>
+
+        <!-- ContaminantAnalysisScreen -->
+        <div class="card screen-card searchable" data-search="ContaminantAnalysisScreen clr cci grade heavy metals">
+          <div class="card-title">ContaminantAnalysisScreen <span class="pill pill-gray">Stack</span></div>
+          <span class="file-path">src/screens/product/ContaminantAnalysisScreen.tsx</span>
+          <ul>
+            <li><strong>3-Col Metadata Card:</strong> Full visible text for <code>Evidence level</code>, <code>Analyzed</code>, and <code>Source status</code> (no <code>...</code> truncation).</li>
+            <li><strong>Side-by-Side Metrics:</strong> Solid green Grade card + bordered white CCI card.</li>
+            <li><strong>Expandable Metal Rows:</strong> Lead, Cadmium, Chromium, Cobalt, Copper with status pills &amp; measured/limit/CLR/source details (technical basis &amp; reason codes hidden).</li>
+            <li><strong>Bottom Actions:</strong> <code>1.3 : 0.75</code> flex split for <em>Compare product</em> &amp; <em>Ask AI</em>.</li>
+          </ul>
+        </div>
+
+        <!-- ResultInterpretation & ResearchEvidence -->
+        <div class="card screen-card searchable" data-search="ResultInterpretationScreen ResearchEvidenceScreen citations doi">
+          <div class="card-title">Interpretation &amp; Research Evidence <span class="pill pill-gray">Stack</span></div>
+          <span class="file-path">src/screens/product/ResultInterpretationScreen.tsx &amp; ResearchEvidenceScreen.tsx</span>
+          <ul>
+            <li><strong>ResultInterpretation:</strong> Plain-language explanation cards for each tested contaminant.</li>
+            <li><strong>ResearchEvidence:</strong> Evidence-level pills, Pakistani study titles, publication years, DOIs, and clickable source links.</li>
+          </ul>
+        </div>
+
+        <!-- Alternatives & ProductComparison -->
+        <div class="card screen-card searchable" data-search="AlternativesScreen ProductComparisonScreen compare jam subtype picker">
+          <div class="card-title">Alternatives &amp; Comparison <span class="pill pill-gray">Stack</span></div>
+          <span class="file-path">src/screens/product/AlternativesScreen.tsx &amp; ProductComparisonScreen.tsx</span>
+          <ul>
+            <li><strong>Sub-Type Filtered Alternatives:</strong> Uses <code>productTypeMatcher.ts</code> so comparing Jam only shows Jam products.</li>
+            <li><strong>Side-by-Side Comparison:</strong> Product A vs. Product B cards with logos, CLR comparison table, and a <strong>Category-Locked Product Picker Modal</strong> on <em>Replace</em>.</li>
+          </ul>
+        </div>
+
+        <!-- AskAIScreen -->
+        <div class="card screen-card searchable" data-search="AskAIScreen chat rag history citations formattedanswer modal">
+          <div class="card-title">AskAIScreen <span class="pill pill-green">AskAITab</span></div>
+          <span class="file-path">src/screens/ai/AskAIScreen.tsx</span>
+          <ul>
+            <li><strong>Responsive Header:</strong> Back arrow (when in chat), truncated title, circular History button (with count badge) + New Chat icon.</li>
+            <li><strong>Chat &amp; Citations:</strong> User green bubbles, white assistant cards with <code>FormattedAnswer</code>, status banners, and collapsible source cards.</li>
+            <li><strong>History Sheet:</strong> Fade backdrop + spring-animated white bottom sheet with search filter and delete controls.</li>
+          </ul>
+        </div>
+
+        <!-- Saved & Profile & HealthContext -->
+        <div class="card screen-card searchable" data-search="SavedProductsScreen ProfileScreen HealthContextScreen favorites watchlist health tags">
+          <div class="card-title">Saved, Profile &amp; Health Context <span class="pill pill-green">Tabs &amp; Profile</span></div>
+          <span class="file-path">src/screens/saved/ &amp; src/screens/profile/</span>
+          <ul>
+            <li><strong>SavedProductsScreen:</strong> Notch-safe header, Saved / Watchlist toggle tabs, white-backed logo thumbnails, and grade-change badges.</li>
+            <li><strong>ProfileScreen:</strong> User avatar initials, Edit Name modal, Health Profile summary, Sign Out dialog.</li>
+            <li><strong>HealthContextScreen:</strong> Consent toggle + 10 selectable health tag chips synced with backend.</li>
+          </ul>
+        </div>
+      </div>
+    </section>
+  </main>
+
+  <script>
+    function copyCode(btn) {
+      const code = btn.nextElementSibling.innerText;
+      navigator.clipboard?.writeText(code).then(() => {
+        const orig = btn.innerText;
+        btn.innerText = "Copied!";
+        setTimeout(() => { btn.innerText = orig; }, 1400);
+      });
+    }
+
+    function filterItems(query) {
+      const q = query.trim().toLowerCase();
+      document.querySelectorAll(".searchable").forEach((el) => {
+        const haystack = (el.dataset.search + " " + el.innerText).toLowerCase();
+        el.classList.toggle("hidden-by-search", q.length > 0 && !haystack.includes(q));
+      });
+    }
+  </script>
+</body>
+</html>

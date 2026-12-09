@@ -1,0 +1,1305 @@
+<!DOCTYPE html>
+<html lang="en">
+<head>
+  <meta charset="UTF-8" />
+  <meta name="viewport" content="width=device-width, initial-scale=1.0" />
+  <title>SafeBite — FYP-I Project Overview Presentation</title>
+  <style>
+    :root {
+      --primary: #085F2D;
+      --primary-dark: #064621;
+      --primary-light: #176B4D;
+      --mint: #E5F2E9;
+      --mint-subtle: #F0F7F2;
+      --bg: #F4F7F4;
+      --card: #FFFFFF;
+      --text: #0F172A;
+      --text-sec: #475569;
+      --muted: #64748B;
+      --border: #DCE6DD;
+      --amber: #D97706;
+      --amber-bg: #FEF3C7;
+      --red: #DC2626;
+      --red-bg: #FEE2E2;
+      --blue: #1D4ED8;
+      --blue-bg: #DBEAFE;
+      --emerald: #059669;
+      --emerald-bg: #D1FAE5;
+    }
+
+    * {
+      box-sizing: border-box;
+      margin: 0;
+      padding: 0;
+    }
+
+    body {
+      font-family: "Poppins", "Inter", "Segoe UI", system-ui, -apple-system, sans-serif;
+      background: #0B1911;
+      color: var(--text);
+      height: 100vh;
+      overflow: hidden;
+      display: flex;
+      flex-direction: column;
+      user-select: none;
+    }
+
+    /* Top Progress Bar */
+    .progress-track {
+      height: 4px;
+      background: rgba(255, 255, 255, 0.12);
+      width: 100%;
+      flex-shrink: 0;
+    }
+    .progress-fill {
+      height: 100%;
+      background: linear-gradient(90deg, #34D399, #10B981);
+      transition: width 0.3s ease;
+    }
+
+    /* Stage */
+    .stage {
+      flex: 1;
+      display: flex;
+      align-items: center;
+      justify-content: center;
+      padding: 18px 24px;
+      position: relative;
+      overflow: hidden;
+    }
+
+    .slide {
+      display: none;
+      width: 100%;
+      max-width: 1220px;
+      height: 100%;
+      max-height: 740px;
+      background: var(--bg);
+      border-radius: 20px;
+      box-shadow: 0 24px 60px rgba(0, 0, 0, 0.45);
+      padding: 36px 44px 32px;
+      flex-direction: column;
+      overflow-y: auto;
+      position: relative;
+      border: 1px solid rgba(255, 255, 255, 0.15);
+      animation: fadeSlide 0.25s ease-out;
+    }
+
+    .slide.active {
+      display: flex;
+    }
+
+    @keyframes fadeSlide {
+      from { opacity: 0; transform: translateY(8px); }
+      to { opacity: 1; transform: translateY(0); }
+    }
+
+    /* Slide Header */
+    .slide-top {
+      display: flex;
+      align-items: center;
+      justify-content: space-between;
+      margin-bottom: 18px;
+      padding-bottom: 12px;
+      border-bottom: 2px solid var(--border);
+      flex-shrink: 0;
+    }
+
+    .eyebrow {
+      font-size: 11px;
+      font-weight: 700;
+      text-transform: uppercase;
+      letter-spacing: 1.2px;
+      color: var(--primary);
+      background: var(--mint);
+      padding: 4px 10px;
+      border-radius: 999px;
+      display: inline-block;
+      margin-bottom: 6px;
+    }
+
+    .slide-title {
+      font-size: 26px;
+      font-weight: 800;
+      color: var(--primary-dark);
+      line-height: 1.2;
+    }
+
+    .brand-tag {
+      font-size: 12px;
+      font-weight: 700;
+      color: var(--primary);
+      background: var(--card);
+      border: 1px solid var(--border);
+      padding: 6px 12px;
+      border-radius: 999px;
+    }
+
+    /* Slide 1 Hero */
+    .slide-hero {
+      background: linear-gradient(135deg, #064621 0%, #085F2D 55%, #127B46 100%);
+      color: #FFFFFF;
+      justify-content: space-between;
+    }
+    .slide-hero .eyebrow {
+      background: rgba(255, 255, 255, 0.16);
+      color: #D1FAE5;
+    }
+    .hero-title {
+      font-size: 44px;
+      font-weight: 800;
+      line-height: 1.12;
+      margin: 10px 0 12px;
+      letter-spacing: -0.5px;
+    }
+    .hero-sub {
+      font-size: 17px;
+      line-height: 1.5;
+      color: #E2F5EA;
+      max-width: 820px;
+    }
+    .hero-callout {
+      background: rgba(255, 255, 255, 0.12);
+      border: 1px solid rgba(255, 255, 255, 0.24);
+      border-radius: 14px;
+      padding: 14px 18px;
+      font-size: 14px;
+      line-height: 1.5;
+      color: #F0FDF4;
+      margin: 18px 0;
+    }
+    .kpi-grid {
+      display: grid;
+      grid-template-columns: repeat(6, 1fr);
+      gap: 12px;
+    }
+    .kpi-card {
+      background: rgba(255, 255, 255, 0.96);
+      color: var(--text);
+      border-radius: 14px;
+      padding: 14px 12px;
+      text-align: center;
+      box-shadow: 0 8px 20px rgba(0, 0, 0, 0.15);
+    }
+    .kpi-val {
+      font-size: 26px;
+      font-weight: 800;
+      color: var(--primary);
+      line-height: 1.1;
+    }
+    .kpi-lbl {
+      font-size: 11px;
+      font-weight: 600;
+      color: var(--text-sec);
+      margin-top: 4px;
+    }
+
+    /* Grids & Cards */
+    .grid-2 {
+      display: grid;
+      grid-template-columns: 1fr 1fr;
+      gap: 16px;
+    }
+    .grid-3 {
+      display: grid;
+      grid-template-columns: repeat(3, 1fr);
+      gap: 14px;
+    }
+    .grid-4 {
+      display: grid;
+      grid-template-columns: repeat(4, 1fr);
+      gap: 12px;
+    }
+
+    .card {
+      background: var(--card);
+      border: 1px solid var(--border);
+      border-radius: 14px;
+      padding: 16px 18px;
+      box-shadow: 0 2px 8px rgba(8, 95, 45, 0.04);
+    }
+    .card-green {
+      background: var(--mint-subtle);
+      border: 1px solid #C6E2CD;
+    }
+    .card-amber {
+      background: #FFFBEB;
+      border: 1px solid #FDE68A;
+    }
+    .card-title {
+      font-size: 15px;
+      font-weight: 700;
+      color: var(--primary-dark);
+      margin-bottom: 8px;
+      display: flex;
+      align-items: center;
+      gap: 8px;
+    }
+    .card p, .card li {
+      font-size: 13px;
+      line-height: 1.5;
+      color: var(--text-sec);
+    }
+    ul.clean {
+      padding-left: 18px;
+      display: flex;
+      flex-direction: column;
+      gap: 6px;
+    }
+    code {
+      font-family: "Cascadia Code", "Fira Code", Consolas, monospace;
+      font-size: 12px;
+      background: var(--mint);
+      color: var(--primary-dark);
+      padding: 1px 6px;
+      border-radius: 5px;
+      font-weight: 600;
+    }
+
+    /* Tables */
+    table {
+      width: 100%;
+      border-collapse: collapse;
+      background: var(--card);
+      border-radius: 12px;
+      overflow: hidden;
+      border: 1px solid var(--border);
+      font-size: 12.5px;
+    }
+    th {
+      background: var(--primary);
+      color: #FFFFFF;
+      text-align: left;
+      padding: 9px 12px;
+      font-weight: 700;
+      font-size: 12px;
+    }
+    td {
+      padding: 8px 12px;
+      border-bottom: 1px solid #EDF2ED;
+      color: var(--text-sec);
+    }
+    tr:last-child td {
+      border-bottom: none;
+    }
+    .pill {
+      display: inline-block;
+      padding: 2px 8px;
+      border-radius: 999px;
+      font-size: 11px;
+      font-weight: 700;
+    }
+    .pill-done { background: var(--emerald-bg); color: #065F46; }
+    .pill-prog { background: var(--amber-bg); color: #92400E; }
+    .pill-red { background: var(--red-bg); color: #991B1B; }
+    .pill-blue { background: var(--blue-bg); color: #1E40AF; }
+
+    /* Visual Architecture & Flow Diagrams */
+    .arch-diagram {
+      display: flex;
+      flex-direction: column;
+      gap: 10px;
+      flex: 1;
+    }
+    .arch-row {
+      display: grid;
+      gap: 10px;
+    }
+    .arch-box {
+      background: var(--card);
+      border: 1.5px solid var(--border);
+      border-radius: 12px;
+      padding: 10px 14px;
+    }
+    .arch-box.highlight {
+      border-color: var(--primary);
+      background: var(--mint-subtle);
+    }
+    .arch-box.dark {
+      background: var(--primary-dark);
+      color: #FFFFFF;
+      border-color: var(--primary-dark);
+    }
+    .arch-box.dark .arch-label { color: #A7F3D0; }
+    .arch-box.dark p { color: #ECFDF5; }
+    .arch-label {
+      font-size: 11px;
+      font-weight: 800;
+      text-transform: uppercase;
+      letter-spacing: 0.7px;
+      color: var(--primary);
+      margin-bottom: 4px;
+    }
+    .arrow-down {
+      text-align: center;
+      font-size: 16px;
+      font-weight: 800;
+      color: var(--primary);
+      line-height: 1;
+    }
+
+    /* Pipeline Steps */
+    .pipeline {
+      display: grid;
+      grid-template-columns: repeat(5, 1fr);
+      gap: 10px;
+      margin-bottom: 14px;
+    }
+    .pipe-step {
+      background: var(--card);
+      border: 1.5px solid var(--border);
+      border-top: 4px solid var(--primary);
+      border-radius: 12px;
+      padding: 12px;
+      position: relative;
+    }
+    .pipe-num {
+      font-size: 11px;
+      font-weight: 800;
+      color: var(--primary);
+      margin-bottom: 4px;
+    }
+    .pipe-title {
+      font-size: 13px;
+      font-weight: 700;
+      color: var(--text);
+      margin-bottom: 4px;
+    }
+    .pipe-desc {
+      font-size: 11.5px;
+      color: var(--text-sec);
+      line-height: 1.4;
+    }
+
+    /* Formula & Bar Chart */
+    .formula-bar {
+      display: grid;
+      grid-template-columns: repeat(3, 1fr);
+      gap: 12px;
+      margin-bottom: 14px;
+    }
+    .formula-card {
+      background: var(--primary-dark);
+      color: #FFFFFF;
+      border-radius: 12px;
+      padding: 12px 14px;
+      text-align: center;
+    }
+    .formula-math {
+      font-family: "Cascadia Code", Consolas, monospace;
+      font-size: 15px;
+      font-weight: 700;
+      color: #6EE7B7;
+      margin-bottom: 4px;
+    }
+    .formula-cap {
+      font-size: 11.5px;
+      color: #D1FAE5;
+    }
+
+    .bar-row {
+      margin-bottom: 10px;
+    }
+    .bar-head {
+      display: flex;
+      justify-content: space-between;
+      font-size: 12.5px;
+      font-weight: 700;
+      margin-bottom: 4px;
+    }
+    .bar-track {
+      height: 14px;
+      background: #E2E8F0;
+      border-radius: 999px;
+      overflow: hidden;
+    }
+    .bar-fill-fast {
+      height: 100%;
+      width: 6%;
+      min-width: 24px;
+      background: linear-gradient(90deg, #059669, #34D399);
+      border-radius: 999px;
+    }
+    .bar-fill-slow {
+      height: 100%;
+      width: 96%;
+      background: linear-gradient(90deg, #DC2626, #F59E0B);
+      border-radius: 999px;
+    }
+
+    /* Bottom Controls */
+    .controls {
+      height: 54px;
+      background: rgba(6, 30, 17, 0.96);
+      border-top: 1px solid rgba(255, 255, 255, 0.1);
+      display: flex;
+      align-items: center;
+      justify-content: space-between;
+      padding: 0 24px;
+      color: #E2F5EA;
+      flex-shrink: 0;
+    }
+    .ctrl-group {
+      display: flex;
+      align-items: center;
+      gap: 10px;
+    }
+    .btn {
+      background: rgba(255, 255, 255, 0.1);
+      color: #FFFFFF;
+      border: 1px solid rgba(255, 255, 255, 0.2);
+      padding: 7px 14px;
+      border-radius: 8px;
+      font-size: 12.5px;
+      font-weight: 600;
+      cursor: pointer;
+      transition: background 0.15s;
+    }
+    .btn:hover:not(:disabled) {
+      background: rgba(255, 255, 255, 0.22);
+    }
+    .btn:disabled {
+      opacity: 0.4;
+      cursor: not-allowed;
+    }
+    .btn-primary {
+      background: var(--primary);
+      border-color: #10B981;
+    }
+    .slide-counter {
+      font-size: 13px;
+      font-weight: 700;
+      min-width: 72px;
+      text-align: center;
+      color: #A7F3D0;
+    }
+    .hint {
+      font-size: 11.5px;
+      color: #94A3B8;
+    }
+
+    /* Overview Grid Overlay */
+    .overview-overlay {
+      display: none;
+      position: fixed;
+      inset: 0;
+      background: rgba(6, 20, 12, 0.94);
+      z-index: 50;
+      padding: 28px;
+      overflow-y: auto;
+    }
+    .overview-overlay.open {
+      display: block;
+    }
+    .overview-header {
+      display: flex;
+      justify-content: space-between;
+      align-items: center;
+      max-width: 1200px;
+      margin: 0 auto 20px;
+      color: #FFFFFF;
+    }
+    .overview-grid {
+      display: grid;
+      grid-template-columns: repeat(4, 1fr);
+      gap: 14px;
+      max-width: 1200px;
+      margin: 0 auto;
+    }
+    .ov-card {
+      background: #132A1C;
+      border: 1px solid rgba(255, 255, 255, 0.15);
+      border-radius: 12px;
+      padding: 16px;
+      color: #ECFDF5;
+      cursor: pointer;
+      transition: transform 0.15s, border-color 0.15s;
+    }
+    .ov-card:hover {
+      transform: translateY(-2px);
+      border-color: #34D399;
+    }
+    .ov-card.current {
+      border: 2px solid #34D399;
+      background: #163823;
+    }
+    .ov-num {
+      font-size: 11px;
+      font-weight: 800;
+      color: #6EE7B7;
+      margin-bottom: 4px;
+    }
+    .ov-title {
+      font-size: 14px;
+      font-weight: 700;
+    }
+
+    @media (max-width: 960px) {
+      .kpi-grid { grid-template-columns: repeat(3, 1fr); }
+      .grid-2, .grid-3, .grid-4, .pipeline, .formula-bar, .overview-grid {
+        grid-template-columns: 1fr;
+      }
+      .slide { padding: 22px; }
+      .hero-title { font-size: 30px; }
+      .hint { display: none; }
+    }
+
+    @media print {
+      body { background: #FFFFFF; height: auto; overflow: visible; }
+      .progress-track, .controls, .overview-overlay { display: none !important; }
+      .stage { display: block; padding: 0; }
+      .slide {
+        display: flex !important;
+        max-height: none;
+        height: 100vh;
+        box-shadow: none;
+        border: none;
+        border-radius: 0;
+        page-break-after: always;
+      }
+    }
+  </style>
+</head>
+<body>
+  <div class="progress-track">
+    <div class="progress-fill" id="progressFill" style="width: 8.33%"></div>
+  </div>
+
+  <main class="stage">
+    <!-- SLIDE 1 -->
+    <section class="slide slide-hero active" data-title="Title & Executive Summary">
+      <div>
+        <span class="eyebrow">FYP-I Evaluation Defense • SafeBite_SRS_V4_1 (Rule v1.0.0)</span>
+        <h1 class="hero-title">SafeBite: Evidence-Based Food Safety Intelligence &amp; Grounded AI</h1>
+        <p class="hero-sub">
+          A cross-platform mobile &amp; web system translating Pakistani heavy-metal lab research and regulatory standards (PSQCA, Codex, EU) into transparent, non-medical consumer safety guidance.
+        </p>
+
+        <div class="hero-callout">
+          <strong>Key Achievement Ahead of Schedule:</strong> 100% of FYP-I scope (curated dataset, PostgreSQL + pgvector schema, REST API, deterministic safety engine, and full React Native/Expo frontend) is complete—plus major FYP-II AI/ML milestones (4-bit QLoRA fine-tuned <code>Qwen2.5-3B</code> &amp; 3-tier GPU/CPU failover) are already built and benchmarked.
+        </div>
+      </div>
+
+      <div class="kpi-grid">
+        <div class="kpi-card">
+          <div class="kpi-val">519</div>
+          <div class="kpi-lbl">Cataloged Products</div>
+        </div>
+        <div class="kpi-card">
+          <div class="kpi-val">848</div>
+          <div class="kpi-lbl">GS1 Barcodes</div>
+        </div>
+        <div class="kpi-card">
+          <div class="kpi-val">1,693</div>
+          <div class="kpi-lbl">Lab Readings</div>
+        </div>
+        <div class="kpi-card">
+          <div class="kpi-val">38</div>
+          <div class="kpi-lbl">Research Studies</div>
+        </div>
+        <div class="kpi-card">
+          <div class="kpi-val">196</div>
+          <div class="kpi-lbl">Safety Standards</div>
+        </div>
+        <div class="kpi-card">
+          <div class="kpi-val">91</div>
+          <div class="kpi-lbl">Brand Logos</div>
+        </div>
+      </div>
+    </section>
+
+    <!-- SLIDE 2 -->
+    <section class="slide" data-title="Problem Statement & Boundary">
+      <div class="slide-top">
+        <div>
+          <span class="eyebrow">01 • Motivation</span>
+          <h2 class="slide-title">Problem Statement &amp; Non-Clinical Boundary</h2>
+        </div>
+        <span class="brand-tag">GR-01 – GR-05</span>
+      </div>
+
+      <div class="grid-2" style="margin-bottom: 16px;">
+        <div class="card">
+          <div class="card-title">1. Hidden Heavy-Metal Contamination</div>
+          <p>Pakistani packaged foods (jams, sauces, biscuits, infant formula, milk, tea) have documented <code>Pb</code>, <code>Cd</code>, <code>Cr</code>, <code>Co</code>, and <code>Cu</code> studies, but findings stay locked inside academic PDFs.</p>
+        </div>
+        <div class="card">
+          <div class="card-title">2. Fragmented Regulatory Benchmarks</div>
+          <p>Consumers cannot easily map raw lab units (<code>ppm</code>, <code>ppb</code>, <code>mg/kg</code>) against <strong>PSQCA</strong>, <strong>Codex Alimentarius</strong>, and <strong>EU 2023/915</strong> legal thresholds.</p>
+        </div>
+        <div class="card">
+          <div class="card-title">3. Vulnerable Population Sensitivity</div>
+          <p>Safe exposure margins differ for <strong>Pregnancy</strong>, <strong>Infants</strong>, <strong>Kidney Issues</strong>, and <strong>Hypertension</strong>—requiring personalized context.</p>
+        </div>
+        <div class="card">
+          <div class="card-title">4. LLM Hallucination Danger</div>
+          <p>Unconstrained chatbots invent lab numbers and medical advice. SafeBite enforces strict SQL/<code>pgvector</code> grounding and citation validation.</p>
+        </div>
+      </div>
+
+      <div class="card card-green">
+        <div class="card-title">Strict Global Safety Rules (GR-01 to GR-05)</div>
+        <ul class="clean">
+          <li><strong>GR-01 (Never Assume Zero):</strong> Untested metals are labeled <code>Not Tested</code> / <code>Insufficient Data</code>—never treated as safe <code>0</code>.</li>
+          <li><strong>GR-02 / GR-03 (Deterministic Scoring):</strong> All CLR, CCI, and A–F grades are computed by pure TypeScript math—never by an AI model.</li>
+          <li><strong>GR-04 (Non-Medical Boundary):</strong> Compares food concentrations against legal limits only; refuses diagnoses, prescriptions, or detox claims.</li>
+        </ul>
+      </div>
+    </section>
+
+    <!-- SLIDE 3 -->
+    <section class="slide" data-title="FYP-I vs. FYP-II Progress">
+      <div class="slide-top">
+        <div>
+          <span class="eyebrow">02 • Scope &amp; Delivery</span>
+          <h2 class="slide-title">FYP-I Scope vs. Actual Progress</h2>
+        </div>
+        <span class="brand-tag">Ahead of Schedule</span>
+      </div>
+
+      <table>
+        <thead>
+          <tr>
+            <th>Project Milestone</th>
+            <th>Planned Phase</th>
+            <th>Status</th>
+            <th>Verified Engineering Deliverable</th>
+          </tr>
+        </thead>
+        <tbody>
+          <tr>
+            <td><strong>Literature, Standards &amp; Dataset Cleaning</strong></td>
+            <td>FYP-I (M1–M2)</td>
+            <td><span class="pill pill-done">Done</span></td>
+            <td><code>519</code> products, <code>1,693</code> observations, <code>38</code> studies, <code>196</code> standards, <code>848</code> barcodes</td>
+          </tr>
+          <tr>
+            <td><strong>PostgreSQL 15 + pgvector Schema &amp; Seeders</strong></td>
+            <td>FYP-I (M2)</td>
+            <td><span class="pill pill-done">Done</span></td>
+            <td><code>14</code> Prisma models + <code>BrandLogo</code> (<code>91</code> logos), versioned SQL migrations</td>
+          </tr>
+          <tr>
+            <td><strong>Core REST API &amp; Authentication</strong></td>
+            <td>FYP-I (M3)</td>
+            <td><span class="pill pill-done">Done</span></td>
+            <td><code>11</code> Express 5 route modules, Zod validation, Swagger <code>/docs</code>, OTP + JWT</td>
+          </tr>
+          <tr>
+            <td><strong>Deterministic Safety Engine (CLR, CCI, A–F)</strong></td>
+            <td>FYP-I (M4)</td>
+            <td><span class="pill pill-done">Done</span></td>
+            <td><code>clrService</code>, <code>scoringService</code>, <code>standardResolver</code>, <code>alternativeService</code></td>
+          </tr>
+          <tr>
+            <td><strong>Cross-Platform Mobile &amp; Web App</strong></td>
+            <td>FYP-I (M4–M5)</td>
+            <td><span class="pill pill-done">Done</span></td>
+            <td>React Native + Expo (<code>~58</code>), TypeScript, <code>18+</code> screens, RAG UI, Brand Logos</td>
+          </tr>
+          <tr>
+            <td><strong>pgvector HNSW + gemini-embedding-2</strong></td>
+            <td>FYP-II (M6)</td>
+            <td><span class="pill pill-done">Done</span></td>
+            <td><code>281</code> knowledge vectors indexed (<code>1,536</code>-dim MRL, HNSW cosine)</td>
+          </tr>
+          <tr>
+            <td><strong>Custom Fine-Tuned RAG LLM (Qwen2.5-3B)</strong></td>
+            <td>FYP-II (M6–M7)</td>
+            <td><span class="pill pill-done">Done</span></td>
+            <td><code>836/154</code> leakage-free dataset, <code>1.80 GiB</code> <code>Q4_K_M</code> GGUF on Hugging Face</td>
+          </tr>
+          <tr>
+            <td><strong>Hybrid RAG + 3-Tier GPU/CPU Failover</strong></td>
+            <td>FYP-II (M7–M9)</td>
+            <td><span class="pill pill-done">Done</span></td>
+            <td><code>Modal L4</code> &rarr; <code>Oracle A1 CPU</code> &rarr; <code>Grounded Summary</code> (<code>59</code>-check harness)</td>
+          </tr>
+          <tr>
+            <td><strong>Full 50-Q + 154-Eval RAG Benchmarking</strong></td>
+            <td>FYP-II (M8–M10)</td>
+            <td><span class="pill pill-prog">In Progress</span></td>
+            <td><code>15</code> live runs measured (<code>100%</code> citation precision &amp; refusal); full sweep next</td>
+          </tr>
+        </tbody>
+      </table>
+    </section>
+
+    <!-- SLIDE 4 -->
+    <section class="slide" data-title="End-to-End Architecture">
+      <div class="slide-top">
+        <div>
+          <span class="eyebrow">03 • System Design</span>
+          <h2 class="slide-title">End-to-End Decoupled Architecture</h2>
+        </div>
+        <span class="brand-tag">4-Layer Stack</span>
+      </div>
+
+      <div class="arch-diagram">
+        <div class="arch-box dark">
+          <div class="arch-label">Presentation Layer (Client)</div>
+          <p><strong>React Native + Expo (~58) + TypeScript</strong> (Android, iOS, Web) &bull; Axios + JWT Interceptors + Encrypted <code>SecureStore</code> + Offline Session Cache</p>
+        </div>
+        <div class="arrow-down">&darr; HTTPS REST / JSON (<code>openapi.json</code> Contract) &darr;</div>
+
+        <div class="arch-box">
+          <div class="arch-label">API Gateway &amp; Security Middleware (Express 5 + Node.js)</div>
+          <p><code>helmet</code> &bull; <code>cors</code> &bull; <code>100 kb</code> body limit &bull; Zod Schema Validators &bull; 3-Tier Rate Limiters (Auth <code>20/15m</code>, Chat <code>15/15m</code>, General <code>100/15m</code>)</p>
+        </div>
+        <div class="arrow-down">&darr;</div>
+
+        <div class="arch-row grid-2">
+          <div class="arch-box highlight">
+            <div class="arch-label">Deterministic Core Services</div>
+            <p><strong>Auth &amp; OTP</strong> (JWT + <code>tokenVersion</code>) &bull; <strong>GS1 Barcode Resolver</strong> &bull; <strong>Safety Engine</strong> (<code>PSQCA &rarr; Codex &rarr; EU</code>, CLR, CCI, Grade A–F) &bull; <strong>Alternatives Ranker</strong></p>
+          </div>
+          <div class="arch-box highlight">
+            <div class="arch-label">Hybrid RAG &amp; 3-Tier LLM Chain (45s Budget)</div>
+            <p><strong>Pre-Retrieval Medical Gate</strong> &rarr; SQL Context + <code>pgvector</code> HNSW &rarr; <strong>Tier 1: Modal L4 GPU</strong> &rarr; <strong>Tier 2: Oracle A1 CPU</strong> &rarr; <strong>Tier 3: Grounded Summary</strong> &rarr; Citation Validator</p>
+          </div>
+        </div>
+        <div class="arrow-down">&darr; Prisma ORM &amp; Raw Vector Queries &darr;</div>
+
+        <div class="arch-box">
+          <div class="arch-label">Data Layer (PostgreSQL 15 + pgvector)</div>
+          <p><strong>14 Relational Models:</strong> <code>519</code> Products, <code>848</code> Barcodes, <code>1,693</code> Measurements, <code>196</code> Standards, <code>38</code> Studies &bull; <code>vector_store</code> (<code>281</code> HNSW vectors) &bull; <code>brand_logos</code> (<code>91</code> PNG/JPEG binaries)</p>
+        </div>
+      </div>
+    </section>
+
+    <!-- SLIDE 5 -->
+    <section class="slide" data-title="Methodologies Used">
+      <div class="slide-top">
+        <div>
+          <span class="eyebrow">04 • Engineering Rigor</span>
+          <h2 class="slide-title">Methodologies Used in This Project</h2>
+        </div>
+        <span class="brand-tag">4 Core Methodologies</span>
+      </div>
+
+      <div class="grid-2">
+        <div class="card">
+          <div class="card-title"><span class="pill pill-done">1</span> Software Engineering Methodology</div>
+          <ul class="clean">
+            <li><strong>Iterative Milestone-Driven Agile:</strong> Built in 6 verified stages (SRS &amp; Schema &rarr; Auth &rarr; Discovery &rarr; Safety Engine &rarr; RAG AI &rarr; Responsive Polish).</li>
+            <li><strong>Contract-First (OpenAPI 3.0) Sync:</strong> Frontend TypeScript interfaces and backend Zod validators stay aligned via <code>openapi.json</code> (<code>41</code> endpoints).</li>
+            <li><strong>Layered Clean Architecture:</strong> Strict separation of UI screens, <code>AuthContext</code>, Axios services, encrypted storage, and domain utilities.</li>
+          </ul>
+        </div>
+
+        <div class="card">
+          <div class="card-title"><span class="pill pill-blue">2</span> Regulatory &amp; Data Science Methodology</div>
+          <ul class="clean">
+            <li><strong>Conservative Worst-Case Evidence Selection:</strong> Strict tier precedence (<code>Product &gt; Brand &gt; Category</code>) picking highest measured batch reading.</li>
+            <li><strong>WHO / GEMS-Food Non-Detect Rule:</strong> Middle-bound imputation <code>0.5 &times; LOD / Limit</code> when <code>LOD &le; Limit</code>.</li>
+            <li><strong>Unit &amp; Matrix Basis Normalization:</strong> Auto-converts <code>ppb</code>/<code>ppm</code>/<code>mg/kg</code>/<code>%</code> and flags incompatible <code>wet_mass</code> vs <code>dry_mass</code>.</li>
+          </ul>
+        </div>
+
+        <div class="card card-green">
+          <div class="card-title"><span class="pill pill-done">3</span> AI / ML Engineering Methodology</div>
+          <ul class="clean">
+            <li><strong>3-Zone Grounding Boundary:</strong> Numbers come only from SQL/<code>pgvector</code>; health text from curated DB rows; LLM handles synthesis + <code>[SRC:...]</code> tags.</li>
+            <li><strong>Leakage-Free Connected-Component Split:</strong> <code>990</code> triplets split by <code>source_id</code> clusters (<code>836</code> train / <code>154</code> eval) with zero study or benchmark overlap.</li>
+            <li><strong>Response-Only Loss Masking (4-bit QLoRA):</strong> Loss computed strictly on assistant replies; quantized to <code>Q4_K_M</code> GGUF with circuit-breaker failover.</li>
+          </ul>
+        </div>
+
+        <div class="card">
+          <div class="card-title"><span class="pill pill-prog">4</span> Mobile UX &amp; Verification Methodology</div>
+          <ul class="clean">
+            <li><strong>Cross-Platform Single Codebase:</strong> Expo/React Native targeting Android, iOS, and Web with safe-area notch protection and custom <code>WebBottomTabBar</code>.</li>
+            <li><strong>Client-Side Guardrails:</strong> Double-tap locks, debounced search, food sub-type comparison matching, and single-word AI clarification.</li>
+            <li><strong>Automated Verification:</strong> <code>59</code>-check LLM failover suite, backend <code>test:e2e</code>, and strict frontend <code>tsc --noEmit</code>.</li>
+          </ul>
+        </div>
+      </div>
+    </section>
+
+    <!-- SLIDE 6 -->
+    <section class="slide" data-title="Frontend Architecture & UX">
+      <div class="slide-top">
+        <div>
+          <span class="eyebrow">05 • Client Application</span>
+          <h2 class="slide-title">Frontend Architecture &amp; Mobile/Web UX</h2>
+        </div>
+        <span class="brand-tag">React Native + Expo</span>
+      </div>
+
+      <div class="pipeline">
+        <div class="pipe-step">
+          <div class="pipe-num">Auth &amp; Session</div>
+          <div class="pipe-title">Root &amp; Auth Stack</div>
+          <div class="pipe-desc">Splash, Welcome, SignUp, Email OTP, SignIn, Reset Password with encrypted <code>SecureStore</code> JWT.</div>
+        </div>
+        <div class="pipe-step">
+          <div class="pipe-num">Discovery</div>
+          <div class="pipe-title">Home &amp; Search</div>
+          <div class="pipe-desc">Multi-word cross-field search, debounced suggestions, persistent recent searches &amp; views.</div>
+        </div>
+        <div class="pipe-step">
+          <div class="pipe-num">Capture</div>
+          <div class="pipe-title">Barcode Scanner</div>
+          <div class="pipe-desc"><code>expo-camera</code> scanner with GS1 leading-zero recovery and instant safety lookup.</div>
+        </div>
+        <div class="pipe-step">
+          <div class="pipe-num">Intelligence</div>
+          <div class="pipe-title">6 Safety Screens</div>
+          <div class="pipe-desc">Product Detail, Contaminant CLR, Interpretation, Research DOIs, Alternatives &amp; Comparison.</div>
+        </div>
+        <div class="pipe-step">
+          <div class="pipe-num">Assistant</div>
+          <div class="pipe-title">Ask AI + History</div>
+          <div class="pipe-desc">Product-anchored RAG chat, Markdown + <code>[SRC]</code> pills, source cards &amp; local history.</div>
+        </div>
+      </div>
+
+      <div class="grid-2">
+        <div class="card">
+          <div class="card-title">Personalized Health Profile Evaluator</div>
+          <p>Evaluates <code>10</code> profile tags (<code>PREGNANCY</code>, <code>INFANT</code>, <code>KIDNEY_ISSUE</code>, <code>HYPERTENSION</code>, etc.) against product grade &amp; contaminant drivers into <strong>Safe for you</strong>, <strong>Dietary advisory</strong>, <strong>Not recommended</strong>, or <strong>Unverified</strong>.</p>
+        </div>
+        <div class="card card-green">
+          <div class="card-title">Real-World Engineering Fixes</div>
+          <ul class="clean">
+            <li><strong>Brand Logo Resolver (<code>imageUrl.ts</code>):</strong> Resolves relative <code>/api/brands/:slug/logo</code> paths + fallback icon.</li>
+            <li><strong>Sub-Type Matcher (<code>productTypeMatcher.ts</code>):</strong> Ensures Jam compares only with Jam (excluding sauces/cocktails in the same category).</li>
+            <li><strong>Safe Markdown Renderer (<code>FormattedAnswer.tsx</code>):</strong> Local per-call <code>RegExp</code> prevents mobile JS freeze on bold/italic/lists.</li>
+          </ul>
+        </div>
+      </div>
+    </section>
+
+    <!-- SLIDE 7 -->
+    <section class="slide" data-title="Deterministic Safety Engine">
+      <div class="slide-top">
+        <div>
+          <span class="eyebrow">06 • Mathematical Core</span>
+          <h2 class="slide-title">Deterministic Safety Engine (<code>ruleVersion = "1.0.0"</code>)</h2>
+        </div>
+        <span class="brand-tag">Zero AI Guessing</span>
+      </div>
+
+      <div class="formula-bar">
+        <div class="formula-card">
+          <div class="formula-math">CLR_i = C_norm / L_norm</div>
+          <div class="formula-cap">Contaminant-to-Limit Ratio per Metal</div>
+        </div>
+        <div class="formula-card">
+          <div class="formula-math">Margin_i = 1.0 - CLR_i</div>
+          <div class="formula-cap">Safety Headroom (&lt;0 means Exceeds Limit)</div>
+        </div>
+        <div class="formula-card">
+          <div class="formula-math">CCI = (1/k) &Sigma; CLR_i</div>
+          <div class="formula-cap">Cumulative Contamination Index</div>
+        </div>
+      </div>
+
+      <div class="grid-2">
+        <div>
+          <table>
+            <thead>
+              <tr>
+                <th>Grade</th>
+                <th>Mathematical Threshold</th>
+                <th>DB Count (519)</th>
+              </tr>
+            </thead>
+            <tbody>
+              <tr>
+                <td><strong>Grade A</strong></td>
+                <td><code>CCI &lt; 0.3</code> and <code>max(CLR) &lt; 0.5</code></td>
+                <td><code>125</code> products</td>
+              </tr>
+              <tr>
+                <td><strong>Grade B</strong></td>
+                <td><code>CCI &lt; 0.6</code> and <code>max(CLR) &lt; 0.8</code></td>
+                <td><code>15</code> products</td>
+              </tr>
+              <tr>
+                <td><strong>Grade C</strong></td>
+                <td><code>CCI &lt; 0.8</code> and <code>max(CLR) &le; 1.0</code></td>
+                <td><code>4</code> products</td>
+              </tr>
+              <tr>
+                <td><strong>Grade D</strong></td>
+                <td><code>CCI &le; 1.0</code> and <code>max(CLR) &le; 1.2</code></td>
+                <td><code>3</code> products</td>
+              </tr>
+              <tr>
+                <td><span class="pill pill-red">Grade F</span></td>
+                <td><code>CCI &gt; 1.0</code> or <code>max(CLR) &gt; 1.2</code> or Safety Override</td>
+                <td><code>222</code> products</td>
+              </tr>
+              <tr>
+                <td><span class="pill pill-prog">Insufficient Data</span></td>
+                <td><code>MIN_ELIGIBLE_NOT_MET</code> (no violation)</td>
+                <td><code>150</code> products</td>
+              </tr>
+            </tbody>
+          </table>
+        </div>
+
+        <div style="display: flex; flex-direction: column; gap: 12px;">
+          <div class="card card-green">
+            <div class="card-title">Food Safety Override Rule</div>
+            <p>Even if fewer than 2 metals were tested (<code>k &lt; 2</code>), if <strong>any single tested metal exceeds its legal limit</strong> (<code>CLR &gt; 1.0</code>), SafeBite immediately overrides <code>Insufficient Data</code> to <strong>Grade F (Above Limit)</strong>.</p>
+          </div>
+          <div class="card">
+            <div class="card-title">CLR Band Classification</div>
+            <ul class="clean">
+              <li><code>CLR &lt; 0.8</code> &rarr; <strong>Below Limit</strong> (Green)</li>
+              <li><code>0.8 &le; CLR &lt; 1.0</code> &rarr; <strong>Close to Limit</strong> (Amber)</li>
+              <li><code>CLR = 1.0</code> &rarr; <strong>At Limit</strong> (Deep Amber)</li>
+              <li><code>CLR &gt; 1.0</code> &rarr; <strong>Above Limit</strong> (Red)</li>
+            </ul>
+          </div>
+        </div>
+      </div>
+    </section>
+
+    <!-- SLIDE 8 -->
+    <section class="slide" data-title="Hybrid RAG & Guardrails">
+      <div class="slide-top">
+        <div>
+          <span class="eyebrow">07 • AI Grounding</span>
+          <h2 class="slide-title">Hybrid RAG Pipeline &amp; Guardrails (<code>POST /api/chat</code>)</h2>
+        </div>
+        <span class="brand-tag">Zero Hallucination</span>
+      </div>
+
+      <div class="pipeline" style="margin-bottom: 16px;">
+        <div class="pipe-step">
+          <div class="pipe-num">Step 1</div>
+          <div class="pipe-title">Medical Gate</div>
+          <div class="pipe-desc">Regex blocks diagnosis, chelation, EDTA, or detox in ~7–36 ms (0 LLM calls).</div>
+        </div>
+        <div class="pipe-step">
+          <div class="pipe-num">Step 2</div>
+          <div class="pipe-title">Hybrid Retrieval</div>
+          <div class="pipe-desc">Product queries hit live SQL; general queries search <code>281</code> HNSW vectors (cos &ge; 0.60).</div>
+        </div>
+        <div class="pipe-step">
+          <div class="pipe-num">Step 3</div>
+          <div class="pipe-title">Relevance Gate</div>
+          <div class="pipe-desc">Empty context returns <code>No Supporting Evidence Found</code> (0 LLM calls).</div>
+        </div>
+        <div class="pipe-step">
+          <div class="pipe-num">Step 4</div>
+          <div class="pipe-title">3-Tier LLM</div>
+          <div class="pipe-desc">Modal L4 GPU (30s) &rarr; Oracle A1 CPU &rarr; Deterministic Grounded Summary.</div>
+        </div>
+        <div class="pipe-step">
+          <div class="pipe-num">Step 5</div>
+          <div class="pipe-title">Citation Check</div>
+          <div class="pipe-desc">Regex validates every <code>[SRC:...]</code> tag and strips any ungrounded citation.</div>
+        </div>
+      </div>
+
+      <div class="grid-3">
+        <div class="card card-green">
+          <div class="card-title">Zone 1: Live SQL &amp; Vectors</div>
+          <p>Products, lab values, grades, and PSQCA/Codex/EU limits are fetched live from PostgreSQL—never memorized in LLM weights.</p>
+        </div>
+        <div class="card">
+          <div class="card-title">Zone 2: Curated Guidance</div>
+          <p><code>33</code> health context cards, <code>5</code> exposure reduction bands, and <code>9</code> policy docs provide verified <code>[SRC:HEALTH]</code> and <code>[SRC:POLICY]</code> citations.</p>
+        </div>
+        <div class="card">
+          <div class="card-title">Zone 3: Fluent Synthesis</div>
+          <p>Fine-tuned <code>Qwen2.5-3B</code> only translates retrieved numbers into plain English and respects <code>15 req / 15 min</code> rate limits.</p>
+        </div>
+      </div>
+    </section>
+
+    <!-- SLIDE 9 -->
+    <section class="slide" data-title="QLoRA & Inference Benchmarks">
+      <div class="slide-top">
+        <div>
+          <span class="eyebrow">08 • ML Results</span>
+          <h2 class="slide-title">4-Bit QLoRA Fine-Tuning &amp; Inference Benchmarks</h2>
+        </div>
+        <span class="brand-tag">27&times; Speedup</span>
+      </div>
+
+      <div class="grid-2" style="margin-bottom: 14px;">
+        <div class="card">
+          <div class="card-title">QLoRA Training Convergence (<code>Qwen2.5-3B-Instruct</code>)</div>
+          <p style="margin-bottom: 8px;">Rank <code>r=16, &alpha;=16</code> (<code>0.96%</code> trainable params) on Google Colab <code>Tesla T4</code> (<code>7.85 GB</code> peak VRAM), response-only loss masking, exported as <code>1.80 GiB</code> <code>Q4_K_M</code> GGUF.</p>
+          <table>
+            <thead>
+              <tr><th>Epoch</th><th>Train Loss</th><th>Val Loss</th><th>Milestone</th></tr>
+            </thead>
+            <tbody>
+              <tr><td><strong>1</strong></td><td><code>0.049006</code></td><td><code>0.099996</code></td><td>Adopted <code>[SRC:...]</code> &amp; status tokens</td></tr>
+              <tr><td><strong>2</strong></td><td><code>0.003121</code></td><td><code>0.014229</code></td><td>Multi-metal &amp; missing-data alignment</td></tr>
+              <tr><td><strong>3</strong></td><td><code>0.001896</code></td><td><code>0.008738</code></td><td>Smooth convergence, zero overfitting</td></tr>
+            </tbody>
+          </table>
+        </div>
+
+        <div class="card">
+          <div class="card-title">GPU vs. CPU Inference Latency</div>
+          <div class="bar-row">
+            <div class="bar-head">
+              <span>Modal L4 GPU (Warm) — 84.2 tok/s</span>
+              <span style="color: var(--emerald);">3.01 s (p50)</span>
+            </div>
+            <div class="bar-track"><div class="bar-fill-fast"></div></div>
+          </div>
+          <div class="bar-row">
+            <div class="bar-head">
+              <span>Oracle A1 ARM64 CPU — 5.2 tok/s</span>
+              <span style="color: var(--red);">80.39 s</span>
+            </div>
+            <div class="bar-track"><div class="bar-fill-slow"></div></div>
+          </div>
+          <ul class="clean" style="margin-top: 10px;">
+            <li><strong>~137&times; faster prefill:</strong> <code>215.5 ms</code> vs <code>29,457 ms</code>.</li>
+            <li><strong>Scale-to-Zero Cost:</strong> <code>~$0.0007</code>/warm chat (<code>$0</code> idle) with Oracle CPU &amp; Deterministic Summary fallbacks.</li>
+          </ul>
+        </div>
+      </div>
+
+      <div class="grid-4">
+        <div class="card card-green" style="text-align: center;">
+          <div class="kpi-val">100%</div>
+          <div class="kpi-lbl">Citation Precision (15 Live Runs)</div>
+        </div>
+        <div class="card card-green" style="text-align: center;">
+          <div class="kpi-val">100%</div>
+          <div class="kpi-lbl">Medical Refusal Accuracy</div>
+        </div>
+        <div class="card card-green" style="text-align: center;">
+          <div class="kpi-val">100%</div>
+          <div class="kpi-lbl">Safety Clean (0 Forbidden Hits)</div>
+        </div>
+        <div class="card card-green" style="text-align: center;">
+          <div class="kpi-val">4.17 s</div>
+          <div class="kpi-lbl">SRS Median Latency (&le;10s SLA)</div>
+        </div>
+      </div>
+    </section>
+
+    <!-- SLIDE 10 -->
+    <section class="slide" data-title="Security & Verification">
+      <div class="slide-top">
+        <div>
+          <span class="eyebrow">09 • Reliability</span>
+          <h2 class="slide-title">Security, API Controls &amp; Verification</h2>
+        </div>
+        <span class="brand-tag">59+ Automated Checks</span>
+      </div>
+
+      <div class="grid-3">
+        <div class="card">
+          <div class="card-title">API &amp; Auth Security</div>
+          <ul class="clean">
+            <li><code>helmet</code> security headers + <code>cors</code> + <code>100 kb</code> body cap.</li>
+            <li><code>bcrypt</code> password hashing &amp; Zod validation on every route.</li>
+            <li><code>90d</code> JWT with <code>tokenVersion</code> invalidation on logout + Email OTP reset.</li>
+            <li><code>healthConsent</code> gate before loading user <code>healthTags</code>.</li>
+          </ul>
+        </div>
+
+        <div class="card">
+          <div class="card-title">Rate Limits &amp; Anti-Spam</div>
+          <ul class="clean">
+            <li><strong>Backend Limiters:</strong> Auth <code>20/15m</code>, AI Chat <code>15/15m</code>, General API <code>100/15m</code>.</li>
+            <li><strong>Frontend Guards:</strong> <code>loading</code> &amp; <code>isSending</code> double-tap locks on buttons.</li>
+            <li><strong>Search Debouncing:</strong> <code>setTimeout</code> prevents keystroke API flooding.</li>
+            <li><strong>HTTP <code>429</code>/<code>503</code>:</strong> Graceful banners + inline Retry.</li>
+          </ul>
+        </div>
+
+        <div class="card card-green">
+          <div class="card-title">Testing &amp; Build Proof</div>
+          <ul class="clean">
+            <li><code>npm run test:llm-failover</code>: <code>59</code> deterministic checks (circuit breaker, deadline clamping, secret safety).</li>
+            <li><code>npm run test:e2e</code>: Full API suite (GS1 barcodes, logos, safety engine, RAG guardrails).</li>
+            <li><code>npx tsc --noEmit</code>: <code>0</code> TypeScript errors across the entire frontend.</li>
+          </ul>
+        </div>
+      </div>
+    </section>
+
+    <!-- SLIDE 11 -->
+    <section class="slide" data-title="Live Demo Plan">
+      <div class="slide-top">
+        <div>
+          <span class="eyebrow">10 • Walkthrough</span>
+          <h2 class="slide-title">Live Demonstration Plan (5–6 Minutes)</h2>
+        </div>
+        <span class="brand-tag">Interactive Flow</span>
+      </div>
+
+      <div class="grid-2">
+        <div class="card">
+          <div class="card-title"><span class="pill pill-done">1</span> Discovery, Logos &amp; Health Profile</div>
+          <ul class="clean">
+            <li>Open Mobile/Web app &rarr; Show <strong>Home Dashboard</strong> &amp; Recently Viewed brand logos.</li>
+            <li>Search <strong>"National Apple Jam"</strong> &rarr; Show multi-word search, Evidence Level tooltip, and <strong>Personal Health Profile Assessment</strong> (<em>Not recommended</em>).</li>
+          </ul>
+        </div>
+        <div class="card">
+          <div class="card-title"><span class="pill pill-done">2</span> Barcode &amp; Safety Breakdown</div>
+          <ul class="clean">
+            <li>Lookup barcode <code>072830440042</code> / <code>8961008218991</code> (GS1 leading-zero recovery).</li>
+            <li>Open <strong>Contaminant Analysis</strong> (Pb/Cd CLR vs PSQCA/EU), <strong>Research Evidence</strong> DOIs, and <strong>Sub-Type Filtered Comparison</strong> (Jam vs Jam).</li>
+          </ul>
+        </div>
+        <div class="card">
+          <div class="card-title"><span class="pill pill-done">3</span> Grounded AI Assistant &amp; Guardrails</div>
+          <ul class="clean">
+            <li><strong>General / Product Query:</strong> Show formatted answer, <code>[SRC:...]</code> pills &amp; collapsible source cards.</li>
+            <li><strong>Medical Refusal:</strong> Ask about chelation/detox &rarr; instant <code>Refused</code> badge.</li>
+            <li><strong>Out-of-Scope &amp; History:</strong> Show <code>No Supporting Evidence Found</code> &amp; Chat History modal.</li>
+          </ul>
+        </div>
+        <div class="card card-green">
+          <div class="card-title"><span class="pill pill-done">4</span> Swagger &amp; Automated Tests</div>
+          <ul class="clean">
+            <li>Open <code>/docs</code> &amp; hit <code>GET /ready</code> (PostgreSQL + <code>pgvector</code> live status).</li>
+            <li>Show <code>npm run test:llm-failover</code> (<code>59/59</code> pass) and <code>npx tsc --noEmit</code> (<code>0</code> errors).</li>
+          </ul>
+        </div>
+      </div>
+    </section>
+
+    <!-- SLIDE 12 -->
+    <section class="slide" data-title="Scope Boundaries & FYP-II">
+      <div class="slide-top">
+        <div>
+          <span class="eyebrow">11 • Transparency &amp; Future</span>
+          <h2 class="slide-title">Honest Scope Boundaries &amp; FYP-II Roadmap</h2>
+        </div>
+        <span class="brand-tag">Next Steps</span>
+      </div>
+
+      <div class="grid-2">
+        <div class="card card-amber">
+          <div class="card-title">Current Honest Limitations</div>
+          <ul class="clean">
+            <li><strong>RAG Evaluation Sample:</strong> Live benchmark report currently covers <code>15</code> stratified queries (<code>10</code> SRS + <code>5</code> held-out); full <code>50</code>-question + <code>154</code>-eval sweep is next.</li>
+            <li><strong>Product-Anchored Follow-ups:</strong> Backend <code>/api/chat</code> currently returns a fixed product summary when <code>productId</code> is passed; question-specific follow-up differentiation is being refined.</li>
+            <li><strong>Chat History Persistence:</strong> Currently stored locally on device (<code>SecureStore</code> / <code>localStorage</code>); server-side session sync planned for FYP-II.</li>
+          </ul>
+        </div>
+
+        <div class="card card-green">
+          <div class="card-title">FYP-II Execution Roadmap</div>
+          <ul class="clean">
+            <li><strong>Full Automated Benchmark Sweep:</strong> Run complete <code>204</code>-query evaluation comparing base vs. fine-tuned <code>Qwen2.5-3B</code>.</li>
+            <li><strong>Cloud Production Deployment:</strong> AWS RDS (<code>PostgreSQL + pgvector</code>) + EC2 API + EAS Android/iOS production builds.</li>
+            <li><strong>Catalog &amp; OCR Expansion:</strong> Expand Pakistani food lab coverage and add OCR label/ingredient extraction support.</li>
+          </ul>
+        </div>
+      </div>
+
+      <div class="card" style="margin-top: 16px; text-align: center; background: var(--primary-dark); color: #FFFFFF;">
+        <div style="font-size: 20px; font-weight: 800; margin-bottom: 4px;">Thank You — Questions &amp; Live Demo</div>
+        <div style="font-size: 13px; color: #A7F3D0;">SafeBite • Evidence-Based Heavy Metal Food Safety Intelligence &amp; Grounded AI Assistant</div>
+      </div>
+    </section>
+  </main>
+
+  <footer class="controls">
+    <div class="ctrl-group">
+      <button class="btn" id="prevBtn" onclick="changeSlide(-1)">&larr; Prev</button>
+      <span class="slide-counter" id="slideCounter">1 / 12</span>
+      <button class="btn btn-primary" id="nextBtn" onclick="changeSlide(1)">Next &rarr;</button>
+    </div>
+    <div class="hint">Keys: &larr; / &rarr; or Space to navigate &bull; G = Grid &bull; F = Fullscreen &bull; Ctrl+P = Save PDF</div>
+    <div class="ctrl-group">
+      <button class="btn" onclick="toggleOverview()">Grid (G)</button>
+      <button class="btn" onclick="toggleFullscreen()">Fullscreen (F)</button>
+    </div>
+  </footer>
+
+  <div class="overview-overlay" id="overviewOverlay">
+    <div class="overview-header">
+      <h2>All Slides (Click to Jump)</h2>
+      <button class="btn" onclick="toggleOverview()">Close (Esc)</button>
+    </div>
+    <div class="overview-grid" id="overviewGrid"></div>
+  </div>
+
+  <script>
+    const slides = Array.from(document.querySelectorAll(".slide"));
+    const prevBtn = document.getElementById("prevBtn");
+    const nextBtn = document.getElementById("nextBtn");
+    const counter = document.getElementById("slideCounter");
+    const progressFill = document.getElementById("progressFill");
+    const overviewOverlay = document.getElementById("overviewOverlay");
+    const overviewGrid = document.getElementById("overviewGrid");
+    let current = 0;
+
+    function buildOverview() {
+      overviewGrid.innerHTML = "";
+      slides.forEach((s, i) => {
+        const card = document.createElement("div");
+        card.className = "ov-card" + (i === current ? " current" : "");
+        card.innerHTML = `<div class="ov-num">SLIDE ${i + 1}</div><div class="ov-title">${s.dataset.title || "Slide"}</div>`;
+        card.onclick = () => {
+          goToSlide(i);
+          toggleOverview(false);
+        };
+        overviewGrid.appendChild(card);
+      });
+    }
+
+    function goToSlide(index) {
+      if (index < 0 || index >= slides.length) return;
+      slides[current].classList.remove("active");
+      current = index;
+      slides[current].classList.add("active");
+      slides[current].scrollTop = 0;
+      counter.textContent = `${current + 1} / ${slides.length}`;
+      progressFill.style.width = `${((current + 1) / slides.length) * 100}%`;
+      prevBtn.disabled = current === 0;
+      nextBtn.disabled = current === slides.length - 1;
+      buildOverview();
+    }
+
+    function changeSlide(delta) {
+      goToSlide(current + delta);
+    }
+
+    function toggleOverview(force) {
+      const open = typeof force === "boolean" ? force : !overviewOverlay.classList.contains("open");
+      overviewOverlay.classList.toggle("open", open);
+      if (open) buildOverview();
+    }
+
+    function toggleFullscreen() {
+      if (!document.fullscreenElement) {
+        document.documentElement.requestFullscreen?.();
+      } else {
+        document.exitFullscreen?.();
+      }
+    }
+
+    document.addEventListener("keydown", (e) => {
+      if (e.key === "ArrowRight" || e.key === "PageDown" || e.key === " ") {
+        if (!overviewOverlay.classList.contains("open")) {
+          e.preventDefault();
+          changeSlide(1);
+        }
+      } else if (e.key === "ArrowLeft" || e.key === "PageUp") {
+        if (!overviewOverlay.classList.contains("open")) {
+          e.preventDefault();
+          changeSlide(-1);
+        }
+      } else if (e.key.toLowerCase() === "g") {
+        toggleOverview();
+      } else if (e.key.toLowerCase() === "f") {
+        toggleFullscreen();
+      } else if (e.key === "Escape") {
+        toggleOverview(false);
+      }
+    });
+
+    goToSlide(0);
+  </script>
+</body>
+</html>

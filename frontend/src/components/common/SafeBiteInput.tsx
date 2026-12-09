@@ -156,9 +156,9 @@ const styles = StyleSheet.create({
     paddingVertical: 0,
     ...(Platform.OS === "web"
       ? ({
-          outlineStyle: "none",
-          outlineWidth: 0,
-        } as any)
+        outlineStyle: "none",
+        outlineWidth: 0,
+      } as any)
       : {}),
   },
   rightIconButton: {
@@ -184,4 +184,3 @@ const styles = StyleSheet.create({
 });
 
 export default SafeBiteInput;
-

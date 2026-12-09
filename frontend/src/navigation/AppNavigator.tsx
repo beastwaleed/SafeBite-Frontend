@@ -18,6 +18,7 @@ import { ResearchEvidenceScreen } from "../screens/product/ResearchEvidenceScree
 import { AlternativesScreen } from "../screens/product/AlternativesScreen";
 import { ProductComparisonScreen } from "../screens/product/ProductComparisonScreen";
 import { COLORS, TYPOGRAPHY } from "../constants/theme";
+import { FEATURES } from "../config/features";
 
 const Tab = createBottomTabNavigator<AppTabParamList>();
 const Stack = createNativeStackNavigator<AppStackParamList>();
@@ -138,11 +139,13 @@ const MainTabsNavigator: React.FC = () => {
         component={AskAIScreen}
         options={{ tabBarLabel: "Ask AI" }}
       />
-      <Tab.Screen
-        name="SavedTab"
-        component={SavedProductsScreen}
-        options={{ tabBarLabel: "Saved" }}
-      />
+      {FEATURES.ENABLE_SAVED_WATCHLIST && (
+        <Tab.Screen
+          name="SavedTab"
+          component={SavedProductsScreen}
+          options={{ tabBarLabel: "Saved" }}
+        />
+      )}
       <Tab.Screen
         name="ProfileTab"
         component={ProfileScreen}
