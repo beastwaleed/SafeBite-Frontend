@@ -22,6 +22,7 @@ import { BrandLogoImage } from "../../components/common";
 import recentViewStorage, { RecentlyViewedProduct } from "../../storage/recentViewStorage";
 import userService from "../../api/user.service";
 import productsService from "../../api/products.service";
+import { useAuth } from "../../context/AuthContext";
 import {
   SearchSuggestionsDropdown,
   SearchSuggestionItem,
@@ -36,6 +37,11 @@ interface HomeDashboardScreenProps {
 
 export const HomeDashboardScreen: React.FC<HomeDashboardScreenProps> = ({ navigation }) => {
   const insets = useSafeAreaInsets();
+  const { user } = useAuth();
+  const activeHealthTags =
+    user?.healthConsent || user?.consent
+      ? user?.healthTags || user?.tags || []
+      : [];
   const [searchQuery, setSearchQuery] = useState("");
   const [isOffline] = useState(false); // Can be toggled or connected to NetInfo
   const [recentProducts, setRecentProducts] = useState<RecentlyViewedProduct[]>([]);
@@ -382,31 +388,78 @@ export const HomeDashboardScreen: React.FC<HomeDashboardScreenProps> = ({ naviga
           <Ionicons name="chevron-forward" size={18} color="#FFFFFF" />
         </TouchableOpacity>
 
-        {/* Bottom Action Card 2: Saved Items (White with light green icon) */}
-        <TouchableOpacity
-          activeOpacity={0.9}
-          style={styles.savedItemsCard}
-          onPress={() => navigation.navigate("SavedTab")}
-        >
-          <View style={styles.savedIconCircle}>
+        {/* Bottom Action Card 2: Saved Items (when enabled) OR Health Profile Card */}
+        {FEATURES.ENABLE_SAVED_WATCHLIST ? (
+          <TouchableOpacity
+            activeOpacity={0.9}
+            style={styles.savedItemsCard}
+            onPress={() => navigation.navigate("SavedTab")}
+          >
+            <View style={styles.savedIconCircle}>
+              <Ionicons
+                name="bookmark-outline"
+                size={20}
+                color={COLORS.primary}
+              />
+            </View>
+            <View style={styles.savedTextCol}>
+              <Text style={styles.savedTitle}>Saved items</Text>
+              <Text style={styles.savedSubtitle}>
+                Return to products you saved.
+              </Text>
+            </View>
             <Ionicons
-              name="bookmark-outline"
-              size={20}
+              name="chevron-forward"
+              size={18}
               color={COLORS.primary}
             />
-          </View>
-          <View style={styles.savedTextCol}>
-            <Text style={styles.savedTitle}>Saved items</Text>
-            <Text style={styles.savedSubtitle}>
-              Return to products you saved.
-            </Text>
-          </View>
-          <Ionicons
-            name="chevron-forward"
-            size={18}
-            color={COLORS.primary}
-          />
-        </TouchableOpacity>
+          </TouchableOpacity>
+        ) : (
+          <TouchableOpacity
+            activeOpacity={0.9}
+            style={styles.savedItemsCard}
+            onPress={() => navigation.navigate("ProfileTab")}
+          >
+            <View style={styles.savedIconCircle}>
+              <Ionicons
+                name={
+                  activeHealthTags.length > 0
+                    ? "shield-checkmark-outline"
+                    : "heart-outline"
+                }
+                size={20}
+                color={COLORS.primary}
+              />
+            </View>
+            <View style={styles.savedTextCol}>
+              <View style={styles.healthCardTitleRow}>
+                <Text style={styles.savedTitle}>
+                  {activeHealthTags.length > 0
+                    ? "Health Profile Active"
+                    : "Personalize Health Alerts"}
+                </Text>
+                {activeHealthTags.length > 0 && (
+                  <View style={styles.healthTagCountPill}>
+                    <Text style={styles.healthTagCountText}>
+                      {activeHealthTags.length}{" "}
+                      {activeHealthTags.length === 1 ? "tag" : "tags"}
+                    </Text>
+                  </View>
+                )}
+              </View>
+              <Text style={styles.savedSubtitle}>
+                {activeHealthTags.length > 0
+                  ? "Personalized safety alerts are enabled on scanned products."
+                  : "Add health sensitivities (e.g. Pregnancy, Kidney) for tailored warnings."}
+              </Text>
+            </View>
+            <Ionicons
+              name="chevron-forward"
+              size={18}
+              color={COLORS.primary}
+            />
+          </TouchableOpacity>
+        )}
       </ScrollView>
     </View>
   );
@@ -733,6 +786,23 @@ const styles = StyleSheet.create({
     fontSize: 12,
     color: COLORS.textSecondary,
     marginTop: 2,
+  },
+  healthCardTitleRow: {
+    flexDirection: "row",
+    alignItems: "center",
+    flexWrap: "wrap",
+    gap: 8,
+  },
+  healthTagCountPill: {
+    backgroundColor: COLORS.surfaceLightGreen,
+    paddingHorizontal: 8,
+    paddingVertical: 2,
+    borderRadius: 9999,
+  },
+  healthTagCountText: {
+    fontFamily: TYPOGRAPHY.fontFamily.primarySemiBold,
+    fontSize: 10.5,
+    color: COLORS.primary,
   },
 });
 
